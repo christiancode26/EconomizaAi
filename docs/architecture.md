@@ -216,6 +216,7 @@ economiza-ai/
 │   ├── variables.css
 │   ├── global.css
 │   ├── components.css
+│   ├── layout.css
 │   ├── dashboard.css
 │   └── responsive.css
 ├── js/
@@ -262,6 +263,7 @@ Módulos adicionais de estado, navegação, validação, apresentação e testes
 | variables.css | Tokens visuais, cores, espaçamentos e tipografia. |
 | global.css | Estilos globais e normalização. |
 | components.css | Componentes visuais reutilizáveis. |
+| layout.css | Estrutura responsiva do cabeçalho, menu lateral e área principal, incluindo os estados do menu. |
 | dashboard.css | Estilos específicos do dashboard. |
 | responsive.css | Ajustes para diferentes tamanhos de tela. |
 

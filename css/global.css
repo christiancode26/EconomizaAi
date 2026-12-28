@@ -58,15 +58,3 @@ button, input, select, textarea {
   outline: var(--focus-ring);
   outline-offset: var(--focus-offset);
 }
-
-.startup {
-  display: grid;
-  min-height: 100vh;
-  place-content: center;
-  padding: var(--space-xl);
-  text-align: center;
-}
-
-.startup h1 {
-  color: var(--color-primary);
-}
