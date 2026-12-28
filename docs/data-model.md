@@ -611,10 +611,12 @@ Informações que podem ser calculadas a partir dos registros existentes não de
 
 | Informação | Origem |
 |---|---|
-| Saldo acumulado | Transações |
+| Saldo global | Todas as transações |
+| Saldo acumulado no dashboard | Todas as transações até o último dia do mês e ano selecionados, inclusive |
+| Receitas e despesas mensais | Transações do mês e ano selecionados, agrupadas por tipo |
 | Total de receitas | Transações |
 | Total de despesas | Transações |
-| Resultado mensal | Transações |
+| Resultado mensal | Receitas mensais menos despesas mensais |
 | Gastos por categoria | Transações e categorias |
 | Progresso das metas | Valor acumulado e valor-alvo |
 | Consumo do orçamento | Orçamento e despesas |

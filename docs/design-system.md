@@ -360,7 +360,7 @@ Componentes:
 - Lista de transações recentes.
 - Lista de próximas contas.
 
-O saldo acumulado apresentado no dashboard deverá considerar o período de referência selecionado, conforme as regras financeiras aplicáveis.
+Conforme a RN06, o card de saldo acumulado inclui todas as receitas menos todas as despesas até o último dia do mês e ano selecionados, inclusive. Os três indicadores mensais consideram apenas o mês e ano selecionados.
 
 Funcionalidades complementares deverão ser introduzidas conforme o roadmap.
 
@@ -450,7 +450,7 @@ Componentes:
 
 O aviso obrigatório deverá ser apresentado quando um limite for atingido ou ultrapassado.
 
-O protótipo apresenta aviso preventivo a partir de 80% de consumo. Essa melhoria deverá ser validada antes de ser incorporada como regra oficial.
+O protótipo apresenta aviso preventivo a partir de 80% de consumo. A decisão sobre esse aviso está pendente para a V0.2.
 
 ### 11.7. Relatórios
 
@@ -632,7 +632,7 @@ Não duplicar toda a folha de estilos para implementar o tema escuro.
 | Metas | Disponibilizar exclusão mediante confirmação. |
 | Restauração | Respeitar o estado inicial definido na RN29. |
 | Datas | Garantir apresentação adequada ao português brasileiro. |
-| Aviso preventivo de orçamento | Validar a proposta de notificação a partir de 80%. |
+| Aviso preventivo de orçamento | Decisão pendente para a V0.2 sobre o aviso a partir de 80%. |
 
 Esses ajustes deverão ser realizados durante as respectivas entregas do roadmap.
 

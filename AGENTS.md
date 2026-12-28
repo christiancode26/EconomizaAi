@@ -268,7 +268,7 @@ O valor acima representa R$ 250,90.
 - O tipo deverá ser receita ou despesa.
 - A categoria deverá ser compatível com o tipo da transação.
 - Não permitir datas futuras em transações.
-- Permitir saldo financeiro negativo.
+- Calcular o saldo global e o saldo acumulado do dashboard conforme a RN06 de `docs/business-rules.md`. Permitir saldos negativos.
 - Recalcular os indicadores após alterações.
 - Solicitar confirmação antes de excluir registros.
 
@@ -355,22 +355,7 @@ O LocalStorage deverá ser tratado como uma solução temporária de persistênc
 
 ## 11. Identidade visual
 
-Respeitar o protótipo desenvolvido no Figma e a documentação do Design System.
-
-Paleta de referência:
-
-| Finalidade | Cor |
-|---|---|
-| Primária | #087C60 |
-| Secundária | #122438 |
-| Destaque | #72D8BB |
-| Fundo | #F2F5F3 |
-| Superfície | #FFFFFF |
-| Texto secundário | #526173 |
-| Erro | #B94B50 |
-| Alerta | #D5A24C |
-
-Tipografia de referência: Inter.
+O [Design System](docs/design-system.md) é a fonte oficial da identidade visual, incluindo paleta de cores, tipografia e componentes. Usar o protótipo do Figma como referência complementar.
 
 Diretrizes:
 
@@ -488,10 +473,12 @@ O desenvolvimento deverá respeitar a seguinte sequência:
 
 ### V0.1 — Núcleo financeiro
 
+Respeitar o escopo incremental de `docs/roadmap.md` (RF01–RF09 e RF16), sem antecipar módulos futuros.
+
 - Dashboard.
 - Cadastro de receitas e despesas.
 - Edição e exclusão de transações.
-- Categorias iniciais.
+- Inicialização das 14 categorias predefinidas conforme `docs/data-model.md`.
 - Cálculo de saldo.
 - Histórico financeiro.
 - Filtros por período e categoria.

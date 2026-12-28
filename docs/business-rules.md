@@ -87,11 +87,11 @@ Uma despesa não poderá utilizar uma categoria de receita.
 
 ### RN06 — Cálculo do saldo financeiro
 
-O saldo financeiro acumulado deverá corresponder à diferença entre o total de receitas e o total de despesas registradas.
+O saldo global corresponde à diferença entre todas as receitas e despesas registradas, independentemente do período selecionado.
 
-```text
-Saldo = Total de receitas - Total de despesas
-```
+O saldo acumulado no dashboard corresponde à diferença entre todas as receitas e despesas registradas até o último dia do mês e ano selecionados, inclusive. O cálculo inclui todos os períodos anteriores e exclui transações posteriores ao fechamento do mês.
+
+Ao alterar o mês ou o ano, recalcular o saldo acumulado e os indicadores mensais sem alterar o saldo global.
 
 Contas a pagar pendentes, metas financeiras e limites de gastos não deverão alterar diretamente o saldo.
 
@@ -495,22 +495,29 @@ O registro e o cancelamento de pagamentos deverão preservar a consistência ent
 
 ## 12. Cálculos financeiros de referência
 
-### Saldo acumulado
+### Saldo global
 
 ```text
-Saldo acumulado = Todas as receitas - Todas as despesas
+Saldo global = Todas as receitas registradas - Todas as despesas registradas
+```
+
+### Saldo acumulado no dashboard
+
+```text
+Data de corte = Último dia do mês e ano selecionados
+Saldo acumulado = Soma das receitas com data <= data de corte - Soma das despesas com data <= data de corte
 ```
 
 ### Receitas mensais
 
 ```text
-Receitas mensais = Soma das receitas do mês selecionado
+Receitas mensais = Soma das receitas do mês e ano selecionados
 ```
 
 ### Despesas mensais
 
 ```text
-Despesas mensais = Soma das despesas do mês selecionado
+Despesas mensais = Soma das despesas do mês e ano selecionados
 ```
 
 ### Resultado mensal

@@ -269,7 +269,7 @@ Todos os casos descritos neste documento possuem inicialmente o status Pendente.
 | CT005 | RF04 | Cancelar exclusão de transação | Nenhum dado alterado |
 | CT006 | RF05 | Associar categoria compatível | Transação registrada corretamente |
 | CT007 | RF05 | Associar categoria incompatível | Operação rejeitada |
-| CT008 | RF06 | Calcular saldo com múltiplas receitas e despesas | Saldo correspondente à diferença dos totais |
+| CT008 | RF06 | Calcular saldo com múltiplas receitas e despesas | Saldo global igual à diferença entre todas as receitas e despesas, independentemente do mês selecionado |
 | CT009 | RF07 | Consultar histórico financeiro | Todas as transações registradas disponíveis |
 | CT010 | RF08 | Cadastrar transação e recarregar página | Dados preservados |
 | CT011 | RF09 | Filtrar transações por intervalo de datas | Somente registros do intervalo exibidos |
@@ -291,7 +291,7 @@ Todos os casos descritos neste documento possuem inicialmente o status Pendente.
 | CT022 | RF13 | Exportar relatório PDF de um período | Documento legível com dados corretos |
 | CT023 | RF14 | Exportar transações em CSV | Arquivo válido correspondente aos filtros aplicáveis |
 | CT024 | RF15 | Alternar tema e recarregar página | Tema selecionado preservado |
-| CT025 | RF16 | Consultar dashboard | Indicadores financeiros consistentes com as transações |
+| CT025 | RF16 | Consultar dashboard | Saldo acumulado até o fechamento do mês selecionado, receitas e despesas apenas desse mês, resultado mensal igual à diferença e transações recentes visíveis |
 | CT026 | RF17 | Cadastrar categoria personalizada | Categoria disponível para seu tipo financeiro |
 | CT027 | RF17 | Editar ou excluir categoria personalizada sem vínculos | Operação realizada corretamente |
 | CT028 | RF18 | Pesquisar descrição com diferenças de maiúsculas e minúsculas | Resultados correspondentes |
@@ -467,6 +467,28 @@ Resultado esperado:
 - Limite restante de -R$ 100,00.
 - Aviso de limite ultrapassado.
 - Novas despesas permitidas.
+
+### 14.7. CT117 — Saldo acumulado em meses anteriores (RF06, RF16, RN06)
+
+Em um estado isolado, cadastrar somente as seguintes transações fictícias.
+
+| Data | Tipo | Valor |
+|---|---|---:|
+| 30/11/2024 | Receita | R$ 1.000,00 |
+| 01/12/2024 | Receita | R$ 500,00 |
+| 31/12/2024 | Despesa | R$ 200,00 |
+| 01/01/2025 | Receita | R$ 900,00 |
+| 02/01/2025 | Despesa | R$ 100,00 |
+
+No dashboard, selecionar os períodos na ordem abaixo e conferir os indicadores.
+
+| Período | Saldo acumulado | Receitas mensais | Despesas mensais | Resultado mensal |
+|---|---:|---:|---:|---:|
+| Janeiro de 2025 | R$ 2.100,00 | R$ 900,00 | R$ 100,00 | R$ 800,00 |
+| Dezembro de 2024 | R$ 1.300,00 | R$ 500,00 | R$ 200,00 | R$ 300,00 |
+| Novembro de 2024 | R$ 1.000,00 | R$ 1.000,00 | R$ 0,00 | R$ 1.000,00 |
+
+O saldo global deve permanecer em R$ 2.100,00 nas três seleções. Dezembro inclui o saldo de novembro e a despesa de 31/12, mas exclui os dois lançamentos de janeiro.
 
 ## 15. Testes de responsividade
 
