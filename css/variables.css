@@ -1,0 +1,55 @@
+:root {
+  color-scheme: light;
+  --color-primary: #087655;
+  --color-sidebar: #0d1c30;
+  --color-banner: #11243b;
+  --color-nav-active: #1a3a3d;
+  --color-accent: #a2f0d0;
+  --color-nav-text: #c2cede;
+  --color-background: #f4f7f6;
+  --color-surface: #fff;
+  --color-text: #111e32;
+  --color-text-muted: #526174;
+  --color-border: #e3eae8;
+  --color-input-border: #c7d4d0;
+
+  --color-success: var(--color-primary);
+  --color-error: #b94b50;
+  --color-warning: #d5a24c;
+  --color-info: #2563eb;
+  --color-on-primary: #fff;
+  --color-on-warning: #111e32;
+
+  --font-family: Inter, Arial, sans-serif;
+  --font-caption: 0.75rem;
+  --font-body: 0.875rem;
+  --font-section: 1.1875rem;
+  --font-indicator: 1.625rem;
+  --font-page: 1.875rem;
+  --font-banner: 2.5rem;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 800;
+
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 0.75rem;
+  --space-base: 1rem;
+  --space-lg: 1.25rem;
+  --space-xl: 1.5rem;
+  --space-2xl: 2rem;
+  --space-3xl: 2.5rem;
+
+  --control-height: 44px;
+  --radius-control: 12px;
+  --radius-card: 16px;
+  --radius-banner: 20px;
+  --radius-circle: 50%;
+  --border: 1px solid var(--color-border);
+  /* A borda clara sozinha não identifica o campo com contraste de 3:1. */
+  --control-border: 1px solid var(--color-text-muted);
+  --shadow-card: 0 2px 5px rgb(16 37 59 / 3%);
+  --focus-ring: 3px solid var(--color-info);
+  --focus-offset: 3px;
+}
