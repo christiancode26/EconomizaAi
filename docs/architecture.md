@@ -489,7 +489,7 @@ Exemplos conceituais de responsabilidades:
 | Função | Responsabilidade |
 |---|---|
 | validarTransacao() | Verificar os dados de uma transação. |
-| calcularSaldo() | Calcular o saldo acumulado. |
+| calcularSaldo() | Calcular o saldo global ou o acumulado até o fechamento do mês e ano selecionados, conforme a RN06. |
 | filtrarTransacoes() | Aplicar filtros ao histórico. |
 | calcularProgressoMeta() | Calcular o progresso de uma meta. |
 | calcularConsumoOrcamento() | Calcular despesas e limites. |

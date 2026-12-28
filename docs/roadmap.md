@@ -87,13 +87,13 @@ Estabelecer a documentação, as ferramentas e a estrutura necessárias para ini
 - [x] Documentar modelagem.
 - [x] Documentar arquitetura.
 - [x] Documentar Design System.
-- [ ] Adicionar roadmap ao repositório.
-- [ ] Documentar plano de testes.
+- [x] Adicionar roadmap ao repositório.
+- [x] Documentar plano de testes.
 - [ ] Disponibilizar arquivo oficial do logotipo.
-- [ ] Atualizar referências visuais no AGENTS.md.
-- [ ] Clonar o repositório localmente.
+- [x] Atualizar referências visuais no AGENTS.md.
+- [x] Clonar o repositório localmente.
 - [ ] Configurar o ambiente de desenvolvimento.
-- [ ] Configurar o Codex.
+- [x] Instalar o Codex e realizar a configuração inicial.
 - [ ] Organizar o backlog inicial.
 
 ### Critérios de conclusão
@@ -132,7 +132,7 @@ Entregar a primeira versão funcional do EconomizaAi, permitindo cadastrar, orga
 | T02 | Implementar tokens visuais e estilos globais. |
 | T03 | Implementar layout global e navegação. |
 | T04 | Implementar módulo de persistência. |
-| T05 | Inicializar categorias predefinidas. |
+| T05 | Inicializar as 14 categorias predefinidas conforme `data-model.md`. |
 | T06 | Implementar cadastro de receitas e despesas. |
 | T07 | Implementar edição e exclusão de transações. |
 | T08 | Implementar cálculos financeiros. |
@@ -158,7 +158,7 @@ Entregar a primeira versão funcional do EconomizaAi, permitindo cadastrar, orga
 - Categorias são compatíveis com o tipo financeiro.
 - Valores inválidos são rejeitados.
 - Datas futuras de transações são rejeitadas.
-- O saldo é calculado corretamente, inclusive quando negativo.
+- O saldo global considera todas as transações, e o acumulado no dashboard inclui apenas as transações até o último dia do mês e ano selecionados, inclusive. Ambos admitem valores negativos.
 - Os filtros apresentam resultados consistentes.
 - Os dados permanecem após recarregar a aplicação.
 - O dashboard representa os dados cadastrados.

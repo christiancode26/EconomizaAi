@@ -88,7 +88,7 @@ Essas funcionalidades poderão ser avaliadas em versões futuras.
 | RF03 | Editar transações | Permitir a alteração de informações de transações existentes, respeitando as regras de negócio. | Alta |
 | RF04 | Excluir transações | Permitir a exclusão de transações mediante confirmação. | Alta |
 | RF05 | Categorizar transações | Permitir a associação de receitas e despesas a categorias compatíveis. | Alta |
-| RF06 | Calcular saldo automaticamente | Calcular o saldo financeiro com base na diferença entre receitas e despesas. | Alta |
+| RF06 | Calcular saldo automaticamente | Calcular o saldo global de todas as transações e o saldo acumulado do dashboard conforme a RN06. | Alta |
 | RF07 | Consultar histórico financeiro | Disponibilizar uma listagem das transações realizadas. | Alta |
 | RF08 | Armazenar dados localmente | Persistir as informações financeiras utilizando LocalStorage. | Alta |
 | RF09 | Filtrar transações | Permitir a filtragem do histórico por período e categoria. | Alta |
@@ -103,7 +103,7 @@ Essas funcionalidades poderão ser avaliadas em versões futuras.
 | RF13 | Exportar relatórios em PDF | Permitir a geração de relatórios financeiros em PDF conforme o período selecionado. | Média |
 | RF14 | Exportar dados em CSV | Permitir a exportação das transações financeiras em formato CSV. | Média |
 | RF15 | Alternar tema visual | Permitir a alternância entre os temas claro e escuro. | Baixa |
-| RF16 | Consultar dashboard | Apresentar indicadores financeiros consolidados, informações relevantes e transações recentes. | Alta |
+| RF16 | Consultar dashboard | Apresentar saldo acumulado, receitas, despesas e resultado mensais para o mês e ano selecionados, além das transações recentes. | Alta |
 
 ### 7.3. Gerenciamento complementar
 
@@ -153,7 +153,7 @@ Essas funcionalidades poderão ser avaliadas em versões futuras.
 | RF03 | Uma transação editável deverá apresentar os dados atualizados no histórico, na persistência e nos indicadores financeiros. |
 | RF04 | Após confirmação, uma transação que possa ser excluída deverá ser removida do histórico e os indicadores deverão ser recalculados. |
 | RF05 | Cada transação deverá estar associada a uma categoria existente e compatível com seu tipo. |
-| RF06 | O saldo deverá corresponder à diferença entre o total de receitas e despesas, inclusive quando o resultado for negativo. |
+| RF06 | O saldo global deverá incluir todas as receitas menos todas as despesas registradas, independentemente do período selecionado. Ambos os saldos poderão ser negativos. |
 | RF07 | O histórico deverá apresentar as transações registradas com descrição, valor, categoria, tipo e data. |
 | RF08 | Os dados salvos deverão permanecer disponíveis após recarregar a aplicação. |
 | RF09 | Os filtros deverão apresentar somente as transações correspondentes ao período e à categoria selecionados, permitindo remover os filtros. |
@@ -163,7 +163,7 @@ Essas funcionalidades poderão ser avaliadas em versões futuras.
 | RF13 | O sistema deverá gerar um arquivo PDF legível contendo informações financeiras correspondentes ao período selecionado. |
 | RF14 | O sistema deverá gerar um arquivo CSV válido contendo as transações correspondentes aos filtros aplicáveis. |
 | RF15 | O usuário deverá conseguir alternar entre os temas claro e escuro, mantendo sua preferência após recarregar a página. |
-| RF16 | O dashboard deverá apresentar saldo acumulado, receitas mensais, despesas mensais, resultado mensal e transações recentes, com valores consistentes. |
+| RF16 | O dashboard deverá exibir as transações recentes e acumular receitas menos despesas até o último dia do mês e ano selecionados, incluindo períodos anteriores e excluindo os posteriores. Receitas e despesas mensais deverão somar apenas os lançamentos do mês e ano selecionados. O resultado mensal deverá ser a diferença entre essas receitas e despesas. |
 | RF17 | O usuário deverá conseguir gerenciar categorias personalizadas sem gerar duplicidades ou referências inválidas. |
 | RF18 | A pesquisa deverá retornar as transações cuja descrição corresponda ao termo informado, independentemente de letras maiúsculas ou minúsculas. |
 | RF19 | O filtro por tipo deverá apresentar somente receitas, somente despesas ou todas as transações, conforme a seleção. |
