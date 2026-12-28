@@ -8,12 +8,78 @@
     <link rel="stylesheet" href="./css/variables.css">
     <link rel="stylesheet" href="./css/global.css">
     <link rel="stylesheet" href="./css/components.css">
+    <link rel="stylesheet" href="./css/layout.css">
     <script type="module" src="./js/app.js"></script>
   </head>
   <body>
-    <main class="startup">
-      <h1>EconomizaAi</h1>
-      <p id="status" role="status">Aguardando o módulo JavaScript…</p>
+    <header class="topbar">
+      <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Abrir menu">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <h1 id="page-title">Visão geral</h1>
+      <button class="notifications" type="button" disabled title="Notificações indisponíveis" aria-label="Notificações indisponíveis">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 11a7 7 0 0 1 14 0q0 4 2 6H3q2-2 2-6M10 20q2 3 4 0M12 2v2"/>
+          <path d="M3 3l18 18"/>
+        </svg>
+      </button>
+      <div class="profile" aria-label="Usuário" role="group">
+        <span class="avatar" aria-hidden="true">U</span>
+        <span class="profile-name">Usuário</span>
+      </div>
+    </header>
+
+    <nav id="sidebar" aria-label="Menu principal" hidden>
+      <p class="brand">Economiza<span>Ai</span></p>
+      <a href="#/dashboard" title="Visão geral" aria-label="Visão geral" data-description="Acompanhe o resumo das suas finanças.">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+        <span>Visão geral</span>
+      </a>
+      <a href="#/transactions" title="Transações" aria-label="Transações" data-description="Organize suas receitas e despesas.">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18l-4-4M21 17H3l4 4"/></svg>
+        <span>Transações</span>
+      </a>
+      <a href="#/bills" title="Contas a pagar" aria-label="Contas a pagar" data-description="Acompanhe vencimentos e pagamentos.">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3l3 2 4-2 4 2 3-2v18l-3-2-4 2-4-2zM9 9h6M9 13h4"/></svg>
+        <span>Contas a pagar</span>
+      </a>
+      <a href="#/categories" title="Categorias" aria-label="Categorias" data-description="Classifique suas movimentações por categoria.">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h9l10 10-9 9L3 12zM8 8h.1"/></svg>
+        <span>Categorias</span>
+      </a>
+      <a href="#/goals" title="Metas financeiras" aria-label="Metas financeiras" data-description="Acompanhe o progresso dos seus objetivos.">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9M17 12a5 5 0 1 1-5-5M12 12l9-9m-4 0v4h4"/></svg>
+        <span>Metas financeiras</span>
+      </a>
+      <a href="#/budgets" title="Orçamentos" aria-label="Orçamentos" data-description="Planeje seus limites de gastos mensais.">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 8H5a2 2 0 0 1 0-4h13v4M3 6v12a2 2 0 0 0 2 2h15V8M21 12h-6v4h6z"/></svg>
+        <span>Orçamentos</span>
+      </a>
+      <a href="#/reports" title="Relatórios" aria-label="Relatórios" data-description="Consulte o histórico financeiro por período.">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v17h17M9 15v-5m5 5V5m5 10V8"/></svg>
+        <span>Relatórios</span>
+      </a>
+      <a href="#/settings" title="Configurações" aria-label="Configurações" data-description="Ajuste suas preferências de uso.">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>
+        <span>Configurações</span>
+      </a>
+    </nav>
+
+    <main id="content" tabindex="-1" aria-labelledby="page-title">
+      <section class="card placeholder">
+        <svg class="landscape" viewBox="0 0 240 128" aria-hidden="true">
+          <circle cx="113" cy="68" r="57" fill="currentColor" opacity=".13"/>
+          <circle cx="85" cy="50" r="15" fill="var(--color-warning)"/>
+          <path d="M12 107Q64 35 118 80T228 107Z" fill="var(--color-accent)"/>
+          <path d="M42 107Q89 103 130 62T223 107Z" fill="currentColor"/>
+          <path d="M98 107Q170 89 126 83T156 48Q143 53 131 70T150 83Q188 94 141 107Z" fill="var(--color-accent)"/>
+          <path d="M156 48V10" stroke="var(--color-text)" stroke-width="3"/>
+          <path d="M157 10h28l-7 9 7 9h-28Z" fill="currentColor"/>
+          <path d="M10 108h220" stroke="var(--color-text)" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <h2>Módulo em desenvolvimento</h2>
+        <p id="description"></p>
+      </section>
     </main>
   </body>
 </html>
