@@ -1,3 +1,5 @@
+import { carregarDados } from './storage.js';
+
 const sidebar = document.querySelector('#sidebar');
 const menuToggle = document.querySelector('.menu-toggle');
 const links = [...sidebar.querySelectorAll('a')];
@@ -5,6 +7,13 @@ const pageTitle = document.querySelector('#page-title');
 const description = document.querySelector('#description');
 const content = document.querySelector('#content');
 const desktop = window.matchMedia('(min-width: 64rem)');
+
+const carregamento = carregarDados();
+const estado = carregamento.ok ? carregamento.dados : null;
+if (estado === null) {
+  document.querySelector('#storage-error').textContent =
+    `${carregamento.erro} Os dados existentes foram preservados. Apenas a navegação está disponível.`;
+}
 
 function setMenuOpen(open) {
   if (!open && sidebar.contains(document.activeElement)) {
