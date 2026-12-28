@@ -596,6 +596,14 @@ Diretrizes:
 
 A criação de testes automatizados deverá acompanhar o desenvolvimento das funcionalidades.
 
+### 18.1. Persistência local (T04)
+
+1. Na raiz do repositório, execute `python -m http.server 8000 --bind 127.0.0.1` ou use o servidor HTTP local disponível.
+2. Abra [a suíte de persistência](http://127.0.0.1:8000/tests/storage.html). A execução é automática. Confira o resumo e cada resultado. Recarregue para repetir.
+3. Encerre o servidor com Ctrl+C.
+
+A suíte usa armazenamento simulado e dados fictícios. Para verificar a integração real, abra a aplicação em um perfil temporário isolado, confira a chave `economizaai_data` nas ferramentas do navegador e recarregue a página. Para o CT095, feche e reabra o navegador com o mesmo perfil, endereço e porta. O CT010 depende do cadastro de transações.
+
 ## 19. Estratégia de testes por versão
 
 | Versão | Testes prioritários |
