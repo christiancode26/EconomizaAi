@@ -604,6 +604,32 @@ A criação de testes automatizados deverá acompanhar o desenvolvimento das fun
 
 A suíte usa armazenamento simulado e dados fictícios. Para verificar a integração real, abra a aplicação em um perfil temporário isolado, confira a chave `economizaai_data` nas ferramentas do navegador e recarregue a página. Para o CT095, feche e reabra o navegador com o mesmo perfil, endereço e porta. O CT010 depende do cadastro de transações.
 
+### 18.2. Categorias predefinidas (T05)
+
+1. Inicie o servidor HTTP na raiz do repositório conforme a seção 18.1.
+2. Abra [a suíte de categorias](http://127.0.0.1:8000/tests/categories.html) (`tests/categories.html`). Os testes são executados automaticamente com dados fictícios e armazenamento simulado. Confira o resumo e os resultados individuais. Recarregue a página para repetir.
+3. Abra [a suíte de persistência](http://127.0.0.1:8000/tests/storage.html) para verificar regressões. Ao terminar, encerre o servidor com Ctrl+C.
+
+Os 18 cenários de [`tests/categories.test.js`](../tests/categories.test.js) estão agrupados abaixo na ordem de execução.
+
+| Cenários | Cobertura |
+|---|---|
+| 1–2 | Correspondência exata das 5 receitas e 9 despesas com o catálogo oficial e independência dos objetos entre estados. |
+| 3 | CT057 — Primeiro acesso e recargas sem duplicação ou nova gravação. |
+| 4–6 | Inicialização sobre o estado da T04, complementação de catálogo parcial com preservação de vínculos e aceitação de nomes iguais em tipos diferentes. |
+| 7–12 | Rejeição de ID duplicado, uso de ID reservado por categoria personalizada, alterações de nome, cor ou tipo oficial e categoria predefinida desconhecida. |
+| 13–15 | Rejeição de nome vazio, nome reservado mesmo na ausência da categoria oficial e nomes personalizados duplicados no mesmo tipo, ignorando espaços externos e diferenças de maiúsculas e minúsculas. |
+| 16–18 | Preservação do estado após falha de escrita, bloqueio da remoção de categoria oficial por gravação direta e preservação de JSON corrompido ou versão incompatível. |
+
+**Rastreabilidade do CT057 (RN12).** O cenário 3 verifica que as 14 categorias oficiais estão disponíveis no primeiro carregamento e nas três recargas seguintes, com uma única gravação no total. A cobertura se limita à inicialização das categorias predefinidas. O cadastro de categorias personalizadas e a associação durante o cadastro de transações permanecem pendentes.
+
+#### Resultados registrados na execução da T05
+
+| Suíte | Resultado |
+|---|---|
+| Categorias predefinidas | 18 de 18 aprovados, incluindo o CT057 |
+| Regressão da persistência | 29 de 29 aprovados |
+
 ## 19. Estratégia de testes por versão
 
 | Versão | Testes prioritários |
@@ -805,6 +831,7 @@ Antes do lançamento oficial:
 | Versão | Descrição |
 |---|---|
 | 1.0 | Definição inicial da estratégia de testes, 116 casos planejados e critérios de garantia de qualidade. |
+| 1.1 | Documentação da execução dos 18 cenários automatizados da T05, da rastreabilidade do CT057 e dos resultados de categorias e regressão da persistência. |
 
 ---
 

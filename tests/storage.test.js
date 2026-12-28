@@ -55,13 +55,14 @@ function exemplo() {
 
 const colecoes = ['transacoes', 'categorias', 'metas', 'orcamentos', 'contasPagar'];
 
-teste('Estado inicial independente e sem categorias', () => {
+teste('Estado inicial independente com categorias predefinidas', () => {
   const dados = criarEstadoInicial();
   verificar(dados.versaoSchema === 1 && validarDados(dados).ok);
   verificar(dados.configuracao.id === 'configuracao-001' &&
     dados.configuracao.nomeUsuario === 'Usuário' && dados.configuracao.tema === 'claro');
   for (const campo of colecoes) {
-    verificar(dados[campo].length === 0 && dados[campo] !== criarEstadoInicial()[campo]);
+    const quantidade = campo === 'categorias' ? 14 : 0;
+    verificar(dados[campo].length === quantidade && dados[campo] !== criarEstadoInicial()[campo]);
   }
 });
 

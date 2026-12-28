@@ -1,3 +1,5 @@
+import { categoriasValidas, obterCategoriasPredefinidas, prepararCategorias } from './modules/categories.js';
+
 const STORAGE_KEY = 'economizaai_data';
 const VERSAO_SCHEMA = 1;
 const CONFIG_ID = 'configuracao-001';
@@ -8,12 +10,12 @@ function falha(erro) {
   return { ok: false, erro };
 }
 
-/** Cria um estado independente, sem gravar. As categorias serão incluídas na T05. */
+/** Cria um estado independente com o catálogo oficial, sem gravar. */
 export function criarEstadoInicial() {
   return {
     versaoSchema: VERSAO_SCHEMA,
     transacoes: [],
-    categorias: [],
+    categorias: obterCategoriasPredefinidas(),
     metas: [],
     orcamentos: [],
     contasPagar: [],
@@ -57,11 +59,6 @@ function colecaoValida(registros, validarRegistro) {
 // Verifica o formato e as referências. Regras de operação, como datas futuras,
 // duplicidade de orçamentos e confirmação de pagamentos, pertencem aos módulos de domínio.
 function registrosValidos({ categorias, transacoes, metas, orcamentos, contasPagar }) {
-  if (!colecaoValida(categorias, c =>
-    texto(c.nome) && ['receita', 'despesa'].includes(c.tipo) &&
-    typeof c.predefinida === 'boolean' && texto(c.cor) && /^#[\da-f]{6}$/i.test(c.cor)
-  )) return false;
-
   const tipos = new Map(categorias.map(c => [c.id, c.tipo]));
   if (!colecaoValida(transacoes, t =>
     texto(t.descricao) && positivo(t.valorCentavos) && dataValida(t.data) &&
@@ -102,6 +99,9 @@ export function validarDados(dados) {
       !['claro', 'escuro'].includes(config.tema)) {
     return falha('A configuração armazenada é inválida.');
   }
+  if (!categoriasValidas(dados.categorias)) {
+    return falha('Há categorias inválidas, duplicadas ou em conflito com o catálogo oficial.');
+  }
   if (!registrosValidos(dados)) {
     return falha('As coleções ou os registros financeiros são inválidos.');
   }
@@ -124,11 +124,15 @@ function lerEstado(armazenamento) {
   }
 }
 
-/** Recupera sem regravar. Somente a ausência da chave permite a inicialização. */
+/** Inicializa a chave ausente ou completa apenas catálogos válidos e parciais. */
 export function carregarDados(armazenamento) {
   const leitura = lerEstado(armazenamento);
-  if (!leitura.ok || leitura.dados !== null) return leitura;
-  return gravarEstado(criarEstadoInicial(), armazenamento);
+  if (!leitura.ok) return leitura;
+  if (leitura.dados === null) return gravarEstado(criarEstadoInicial(), armazenamento);
+
+  const preparado = prepararCategorias(leitura.dados);
+  if (preparado === leitura.dados) return leitura;
+  return gravarEstado(preparado, armazenamento);
 }
 
 /** Valida e grava o documento completo uma vez. Aceita armazenamento isolado em testes. */
@@ -153,6 +157,10 @@ function gravarEstado(dados, armazenamento) {
   }
 
   if (!persistido.ok) return persistido;
+  // A leitura aceita o formato parcial da T04, mas novas gravações devem ser completas.
+  if (prepararCategorias(persistido.dados) !== persistido.dados) {
+    return falha('Não foi possível salvar sem todas as categorias predefinidas.');
+  }
 
   try {
     (armazenamento ?? window.localStorage).setItem(STORAGE_KEY, documento);
