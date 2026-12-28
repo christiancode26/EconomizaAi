@@ -1,0 +1,785 @@
+# Plano de Testes e Garantia de Qualidade — EconomizaAi
+
+## 1. Identificação do documento
+
+| Informação | Descrição |
+|---|---|
+| Projeto | EconomizaAi |
+| Documento | Plano de Testes e Garantia de Qualidade |
+| Versão do documento | 1.0 |
+| Versão-alvo do sistema | V1.0 |
+| Responsável | Christian Rodrigues dos Santos |
+| Status | Planejado — aguardando implementação e execução |
+
+## 2. Introdução
+
+Este documento estabelece a estratégia de testes do EconomizaAi, definindo os procedimentos, cenários e critérios necessários para verificar a qualidade, a consistência e o funcionamento da aplicação.
+
+Os testes deverão ser realizados incrementalmente durante o desenvolvimento, evitando que erros sejam identificados somente na etapa de lançamento.
+
+Este documento complementa:
+
+- `AGENTS.md`
+- `docs/requirements.md`
+- `docs/business-rules.md`
+- `docs/data-model.md`
+- `docs/architecture.md`
+- `docs/design-system.md`
+- `docs/roadmap.md`
+
+## 3. Objetivos
+
+- Verificar o atendimento dos requisitos funcionais.
+- Verificar os requisitos não funcionais.
+- Garantir o cumprimento das regras de negócio.
+- Validar cálculos financeiros.
+- Preservar a integridade dos dados.
+- Identificar falhas de implementação.
+- Verificar a integração entre módulos.
+- Evitar regressões.
+- Avaliar responsividade e acessibilidade.
+- Garantir que alterações realizadas por agentes de IA sejam revisadas e testadas.
+- Estabelecer critérios objetivos para aprovação das entregas.
+
+## 4. Escopo dos testes
+
+Os testes deverão contemplar:
+
+- Dashboard financeiro.
+- Cadastro de receitas e despesas.
+- Edição e exclusão de transações.
+- Gerenciamento de categorias.
+- Histórico financeiro.
+- Pesquisa e filtros.
+- Gráficos.
+- Metas financeiras.
+- Orçamentos.
+- Contas a pagar.
+- Notificações.
+- Relatórios.
+- Backup.
+- Restauração.
+- Personalização.
+- Persistência.
+- Responsividade.
+- Acessibilidade.
+- Segurança e privacidade.
+
+Não fazem parte do escopo de testes da V1.0:
+
+- Autenticação real.
+- Integração bancária.
+- APIs externas.
+- Banco de dados remoto.
+- Múltiplos usuários.
+- Sincronização entre dispositivos.
+- Infraestrutura em nuvem.
+
+## 5. Tipos de testes
+
+### 5.1. Testes unitários
+
+Validam funções isoladas da aplicação.
+
+Principais funcionalidades:
+
+- Validação monetária.
+- Validação de datas.
+- Validação de entidades.
+- Cálculo de receitas.
+- Cálculo de despesas.
+- Cálculo de saldo.
+- Filtragem de dados.
+- Cálculo de progresso de metas.
+- Cálculo de consumo de orçamentos.
+- Determinação da situação de contas.
+
+Sempre que possível, utilizar funções independentes do DOM e do LocalStorage.
+
+### 5.2. Testes de integração
+
+Validam a comunicação entre diferentes módulos.
+
+Principais cenários:
+
+- Cadastro de transação e persistência.
+- Edição de transação e atualização do dashboard.
+- Exclusão de transação e recálculo do saldo.
+- Registro de pagamento e geração de despesa.
+- Cancelamento de pagamento.
+- Atualização de orçamentos após alterações de transações.
+- Importação de backup.
+- Restauração do estado inicial.
+
+### 5.3. Testes de interface
+
+Validam a experiência e as interações do usuário.
+
+Aspectos avaliados:
+
+- Navegação.
+- Formulários.
+- Botões.
+- Modais.
+- Mensagens de erro.
+- Confirmações.
+- Estados vazios.
+- Indicadores financeiros.
+- Responsividade.
+- Acessibilidade.
+- Alternância de tema.
+
+### 5.4. Testes de regressão
+
+Deverão ser executados após alterações relevantes.
+
+O objetivo é verificar se funcionalidades anteriormente aprovadas continuam operacionais.
+
+Priorizar os fluxos diretamente afetados pela alteração e os principais fluxos financeiros da aplicação.
+
+### 5.5. Testes exploratórios
+
+Consistem na utilização da aplicação sem seguir exclusivamente cenários predeterminados.
+
+O objetivo é identificar comportamentos inesperados, problemas de usabilidade e combinações de operações que não foram previstas inicialmente.
+
+## 6. Ferramentas e ambiente de testes
+
+| Ferramenta | Finalidade |
+|---|---|
+| JavaScript | Testes automatizados de funções e validações |
+| Chrome DevTools | Inspeção, depuração e armazenamento |
+| Lighthouse | Avaliação automatizada de aspectos da qualidade da interface |
+| Codex | Apoio à criação, execução e revisão de testes |
+| VS Code | Desenvolvimento e inspeção do código |
+| GitHub Issues | Registro e acompanhamento de falhas |
+| Servidor HTTP local | Execução da aplicação |
+
+A primeira versão deverá evitar dependências de testes desnecessárias.
+
+Os testes automatizados poderão inicialmente utilizar JavaScript puro e funções de asserção.
+
+Estrutura sugerida:
+
+```text
+tests/
+├── index.html
+├── run-tests.js
+├── transactions.test.js
+├── categories.test.js
+├── calculations.test.js
+├── storage.test.js
+├── goals.test.js
+├── budgets.test.js
+└── bills.test.js
+```
+
+Os arquivos deverão ser criados conforme a necessidade de cada entrega.
+
+Frameworks como Jest, Vitest ou Playwright poderão ser avaliados posteriormente, mediante justificativa e autorização.
+
+## 7. Dados de teste
+
+Os testes deverão utilizar exclusivamente informações fictícias.
+
+Exemplo de conjunto inicial:
+
+| Descrição | Tipo | Valor |
+|---|---|---:|
+| Salário | Receita | R$ 3.000,00 |
+| Freelance | Receita | R$ 500,00 |
+| Supermercado | Despesa | R$ 450,00 |
+| Internet | Despesa | R$ 100,00 |
+| Transporte | Despesa | R$ 250,00 |
+
+Resultados esperados:
+
+| Indicador | Valor |
+|---|---:|
+| Total de receitas | R$ 3.500,00 |
+| Total de despesas | R$ 800,00 |
+| Saldo | R$ 2.700,00 |
+
+As datas dos registros de teste deverão respeitar as regras de negócio.
+
+Cenários envolvendo vencimentos deverão utilizar datas relativas a uma data de referência controlada, permitindo resultados previsíveis.
+
+## 8. Isolamento dos testes
+
+Os testes não deverão comprometer os dados utilizados normalmente pela aplicação.
+
+Diretrizes:
+
+- Utilizar conjuntos de dados independentes.
+- Evitar alterar registros financeiros existentes.
+- Utilizar armazenamento isolado ou simulado nos testes automatizados.
+- Não executar restaurações destrutivas sobre dados de uso normal.
+- Restaurar o ambiente de teste antes de cada cenário, quando necessário.
+- Evitar dependência da ordem de execução dos testes.
+- Permitir repetição dos testes com resultados consistentes.
+- Não depender de dados pessoais ou financeiros reais.
+
+## 9. Convenções de identificação
+
+Cada caso de teste deverá possuir um identificador único.
+
+Formato:
+
+```text
+CT001
+CT002
+CT003
+```
+
+Cada caso de teste deverá apresentar, quando aplicável:
+
+- Identificador.
+- Objetivo.
+- Requisito relacionado.
+- Regra de negócio relacionada.
+- Pré-condições.
+- Dados de entrada.
+- Procedimento.
+- Resultado esperado.
+- Resultado obtido.
+- Status.
+
+### Classificação dos resultados
+
+| Status | Significado |
+|---|---|
+| Pendente | Teste ainda não executado |
+| Aprovado | Resultado corresponde ao esperado |
+| Reprovado | Resultado diverge do esperado |
+| Bloqueado | Não foi possível executar o teste |
+| Não aplicável | Teste não corresponde à versão avaliada |
+
+Todos os casos descritos neste documento possuem inicialmente o status Pendente.
+
+## 10. Casos de teste — Requisitos funcionais
+
+### 10.1. Núcleo financeiro
+
+| ID | Requisito | Cenário | Resultado esperado |
+|---|---|---|---|
+| CT001 | RF01 | Cadastrar receita válida de R$ 1.000,00 | Receita registrada e saldo acrescido em R$ 1.000,00 |
+| CT002 | RF02 | Cadastrar despesa válida de R$ 200,00 | Despesa registrada e saldo reduzido em R$ 200,00 |
+| CT003 | RF03 | Alterar o valor de uma transação | Registro e indicadores atualizados |
+| CT004 | RF04 | Confirmar exclusão de transação | Registro removido e saldo recalculado |
+| CT005 | RF04 | Cancelar exclusão de transação | Nenhum dado alterado |
+| CT006 | RF05 | Associar categoria compatível | Transação registrada corretamente |
+| CT007 | RF05 | Associar categoria incompatível | Operação rejeitada |
+| CT008 | RF06 | Calcular saldo com múltiplas receitas e despesas | Saldo correspondente à diferença dos totais |
+| CT009 | RF07 | Consultar histórico financeiro | Todas as transações registradas disponíveis |
+| CT010 | RF08 | Cadastrar transação e recarregar página | Dados preservados |
+| CT011 | RF09 | Filtrar transações por intervalo de datas | Somente registros do intervalo exibidos |
+| CT012 | RF09 | Filtrar por categoria | Somente registros da categoria exibidos |
+| CT013 | RF09 | Combinar filtros e posteriormente limpá-los | Filtros aplicados conjuntamente e removidos corretamente |
+
+### 10.2. Planejamento financeiro e visualização
+
+| ID | Requisito | Cenário | Resultado esperado |
+|---|---|---|---|
+| CT014 | RF10 | Visualizar gráfico financeiro | Valores correspondentes aos dados registrados |
+| CT015 | RF10 | Alterar uma transação | Gráficos afetados atualizados |
+| CT016 | RF11 | Cadastrar meta de R$ 5.000,00 | Meta registrada |
+| CT017 | RF11 | Atualizar valor acumulado para R$ 2.000,00 | Progresso de 40% sem alterar saldo |
+| CT018 | RF11 | Editar e excluir meta | Alterações persistidas após validação e confirmação |
+| CT019 | RF12 | Cadastrar orçamento mensal geral | Limite registrado corretamente |
+| CT020 | RF12 | Cadastrar orçamento por categoria | Consumo calculado para a categoria selecionada |
+| CT021 | RF12 | Atingir ou ultrapassar limite | Aviso apresentado sem bloquear despesas |
+| CT022 | RF13 | Exportar relatório PDF de um período | Documento legível com dados corretos |
+| CT023 | RF14 | Exportar transações em CSV | Arquivo válido correspondente aos filtros aplicáveis |
+| CT024 | RF15 | Alternar tema e recarregar página | Tema selecionado preservado |
+| CT025 | RF16 | Consultar dashboard | Indicadores financeiros consistentes com as transações |
+| CT026 | RF17 | Cadastrar categoria personalizada | Categoria disponível para seu tipo financeiro |
+| CT027 | RF17 | Editar ou excluir categoria personalizada sem vínculos | Operação realizada corretamente |
+| CT028 | RF18 | Pesquisar descrição com diferenças de maiúsculas e minúsculas | Resultados correspondentes |
+| CT029 | RF19 | Filtrar receitas e despesas separadamente | Somente transações do tipo selecionado |
+
+### 10.3. Backup, contas e configurações
+
+| ID | Requisito | Cenário | Resultado esperado |
+|---|---|---|---|
+| CT030 | RF20 | Exportar backup JSON | Documento completo e válido |
+| CT031 | RF20 | Importar backup válido após confirmação | Dados restaurados corretamente |
+| CT032 | RF20 | Importar backup inválido | Operação rejeitada e dados existentes preservados |
+| CT033 | RF21 | Restaurar estado inicial após confirmação | Coleções financeiras vazias e configurações iniciais restauradas |
+| CT034 | RF21 | Cancelar restauração | Dados preservados |
+| CT035 | RF22 | Cadastrar conta com vencimento futuro | Conta registrada sem alterar saldo |
+| CT036 | RF23 | Editar conta pendente | Dados atualizados corretamente |
+| CT037 | RF23 | Excluir conta pendente após confirmação | Conta removida |
+| CT038 | RF24 | Registrar pagamento de conta | Uma despesa vinculada criada |
+| CT039 | RF24 | Tentar pagar novamente a mesma conta | Pagamento duplicado impedido |
+| CT040 | RF24 | Desfazer pagamento | Despesa removida e vínculo desfeito |
+| CT041 | RF25 | Consultar conta com vencimento anterior à data atual | Situação vencida |
+| CT042 | RF25 | Consultar conta com vencimento atual ou posterior e sem pagamento | Situação pendente |
+| CT043 | RF25 | Consultar conta com pagamento válido | Situação paga |
+| CT044 | RF26 | Consultar avisos de próximos vencimentos | Avisos correspondentes às contas aplicáveis |
+| CT045 | RF26 | Consultar avisos de limites atingidos ou ultrapassados | Avisos consistentes com os orçamentos |
+| CT046 | RF27 | Alterar nome do perfil e recarregar página | Nome atualizado e persistido |
+
+## 11. Casos de teste — Regras de negócio
+
+| ID | Regra | Cenário | Resultado esperado |
+|---|---|---|---|
+| CT047 | RN01 | Cadastrar múltiplas transações | Identificadores únicos |
+| CT048 | RN02 | Informar descrição vazia ou somente espaços | Operação rejeitada |
+| CT049 | RN03 | Informar valor zero ou negativo | Operação rejeitada |
+| CT050 | RN04 | Informar tipo financeiro inválido | Operação rejeitada |
+| CT051 | RN09 | Cadastrar despesa superior ao saldo | Operação permitida e saldo negativo |
+| CT052 | RN10 | Cadastrar transação com data futura | Operação rejeitada |
+| CT053 | RN10 | Informar data inexistente | Operação rejeitada |
+| CT054 | RN11 | Somar R$ 0,10 e R$ 0,20 em centavos | Resultado correspondente a R$ 0,30 |
+| CT055 | RN11 | Informar valor com mais de duas casas decimais | Operação rejeitada |
+| CT056 | RN11 | Informar valor acima do limite de inteiro seguro | Operação rejeitada |
+| CT057 | RN12 | Inicializar aplicação | Categorias predefinidas disponíveis |
+| CT058 | RN13 | Cadastrar categoria com nome vazio | Operação rejeitada |
+| CT059 | RN14 | Cadastrar categoria duplicada do mesmo tipo | Operação rejeitada |
+| CT060 | RN14 | Cadastrar categorias com mesmo nome e tipos diferentes | Operação permitida |
+| CT061 | RN15 | Excluir categoria vinculada | Operação impedida |
+| CT062 | RN15 | Editar ou excluir categoria predefinida | Operação impedida |
+| CT063 | RN16 | Criar meta com valor-alvo igual a zero | Operação rejeitada |
+| CT064 | RN18 | Informar valor acumulado negativo | Operação rejeitada |
+| CT065 | RN19 | Alcançar ou superar o valor-alvo de uma meta | Meta identificada como atingida |
+| CT066 | RN20 | Alterar progresso de meta | Saldo permanece inalterado |
+| CT067 | RN21 | Cadastrar orçamento com valor inválido | Operação rejeitada |
+| CT068 | RN23 | Criar orçamento para categoria de receita | Operação rejeitada |
+| CT069 | RN24 | Criar dois orçamentos gerais para o mesmo mês e ano | Duplicidade impedida |
+| CT070 | RN24 | Criar dois orçamentos da mesma categoria no mesmo período | Duplicidade impedida |
+| CT071 | RN25 | Calcular consumo considerando conta ainda pendente | Conta pendente não contabilizada |
+| CT072 | RN26 | Cadastrar despesa após ultrapassar limite | Operação permitida |
+| CT073 | RN27 | Exportar relatório com filtros ativos | Dados e totais correspondentes aos filtros |
+| CT074 | RN28 | Importar backup com versão incompatível | Operação rejeitada |
+| CT075 | RN28 | Importar backup com referências inexistentes | Operação rejeitada |
+| CT076 | RN30 | Simular falha de persistência | Operação não confirmada e estado anterior preservado |
+| CT077 | RN31 | Cadastrar conta sem categoria válida | Operação rejeitada |
+| CT078 | RN32 | Cadastrar conta com vencimento passado ou futuro | Operação permitida |
+| CT079 | RN33 | Cadastrar conta pendente | Saldo permanece inalterado |
+| CT080 | RN34 | Registrar pagamento de uma conta | Despesa com dados correspondentes à conta |
+| CT081 | RN35 | Vincular mesma transação a múltiplas contas | Operação rejeitada |
+| CT082 | RN36 | Consultar conta com vencimento na data atual | Conta não considerada vencida |
+| CT083 | RN37 | Consultar conta com vencimento em exatamente sete dias | Aviso apresentado |
+| CT084 | RN37 | Consultar conta com vencimento em oito dias | Aviso preventivo de vencimento não apresentado |
+| CT085 | RN38 | Consultar notificações de conta paga | Nenhum aviso de vencimento para a conta |
+| CT086 | RN39 | Alterar nome do perfil para valor vazio | Operação rejeitada |
+| CT087 | RN40 | Editar diretamente uma conta paga | Operação impedida |
+| CT088 | RN40 | Excluir diretamente transação vinculada a pagamento | Operação impedida |
+| CT089 | RN40 | Simular falha ao salvar pagamento ou cancelamento | Nenhuma alteração parcial confirmada |
+
+As demais regras de negócio também deverão ser verificadas pelos casos funcionais correspondentes.
+
+## 12. Casos de teste — Requisitos não funcionais
+
+| ID | Requisito | Procedimento | Resultado esperado |
+|---|---|---|---|
+| CT090 | RNF01 | Testar diferentes larguras de tela | Interface adaptada sem cortes indevidos |
+| CT091 | RNF02 | Navegar utilizando apenas teclado | Funcionalidades acessíveis |
+| CT092 | RNF02 | Verificar contraste e indicadores de foco | Elementos legíveis e foco identificável |
+| CT093 | RNF03 | Informar dados inválidos em formulários | Dados rejeitados |
+| CT094 | RNF04 | Revisar organização dos módulos | Responsabilidades adequadamente separadas |
+| CT095 | RNF05 | Fechar e reabrir navegador | Dados recuperados quando armazenamento preservado |
+| CT096 | RNF06 | Executar fluxos em navegadores modernos | Funcionamento consistente |
+| CT097 | RNF07 | Revisar arquivos de documentação | Documentação disponível e consistente |
+| CT098 | RNF08 | Simular erros de armazenamento | Mensagens compreensíveis sem perda indevida de dados |
+| CT099 | RNF09 | Revisar dados de teste e código-fonte | Ausência de dados sensíveis e credenciais |
+| CT100 | RNF10 | Verificar moeda, idioma e apresentação de datas | Formatação adequada ao português brasileiro |
+| CT101 | RNF11 | Revisar histórico Git | Alterações documentadas e versionadas |
+| CT102 | RNF12 | Revisar acesso ao LocalStorage | Acesso centralizado na camada de persistência |
+| CT103 | RNF13 | Testar operações envolvendo centavos | Resultados monetários precisos |
+
+## 13. Testes adicionais de integridade e segurança
+
+| ID | Cenário | Resultado esperado |
+|---|---|---|
+| CT104 | Informar texto contendo marcação HTML em uma descrição | Conteúdo exibido como texto, sem execução |
+| CT105 | Importar JSON com campos obrigatórios ausentes | Importação rejeitada |
+| CT106 | Importar JSON com identificadores duplicados | Importação rejeitada |
+| CT107 | Carregar dados locais corrompidos | Erro informado e conteúdo preservado |
+| CT108 | Executar operações que excedam a representação monetária segura | Operação rejeitada sem cálculo incorreto |
+| CT109 | Editar categoria de forma incompatível com registros relacionados | Operação rejeitada |
+| CT110 | Importar pagamento cujo valor ou categoria diverge da conta | Importação rejeitada |
+| CT111 | Cancelar operação de importação | Dados existentes preservados |
+| CT112 | Navegar diretamente para uma rota desconhecida | Redirecionamento para o dashboard |
+| CT113 | Utilizar voltar e avançar do navegador | Navegação consistente |
+| CT114 | Verificar valores financeiros grandes na interface | Valores legíveis sem cortes indevidos |
+| CT115 | Exportar CSV com aspas, separadores e quebras de linha nas descrições | Arquivo corretamente escapado |
+| CT116 | Exportar descrição iniciada por caracteres interpretáveis como fórmula | Conteúdo tratado como texto, sem execução de fórmulas em planilhas |
+
+## 14. Testes de cálculos financeiros
+
+### 14.1. Saldo positivo
+
+Receitas: R$ 3.500,00.
+
+Despesas: R$ 800,00.
+
+Resultado esperado: R$ 2.700,00.
+
+### 14.2. Saldo negativo
+
+Receitas: R$ 500,00.
+
+Despesas: R$ 800,00.
+
+Resultado esperado: -R$ 300,00.
+
+### 14.3. Precisão monetária
+
+Entradas:
+
+- 10 centavos.
+- 20 centavos.
+- 105 centavos.
+
+Resultado esperado:
+
+135 centavos, correspondentes a R$ 1,35.
+
+### 14.4. Resultado mensal
+
+| Mês | Receitas | Despesas | Resultado |
+|---|---:|---:|---:|
+| Outubro | R$ 3.000,00 | R$ 2.000,00 | R$ 1.000,00 |
+| Novembro | R$ 2.500,00 | R$ 1.500,00 | R$ 1.000,00 |
+
+Saldo acumulado até novembro: R$ 2.000,00.
+
+Resultado de novembro: R$ 1.000,00.
+
+### 14.5. Progresso de meta
+
+Valor-alvo: R$ 5.000,00.
+
+Valor acumulado: R$ 2.000,00.
+
+Resultado esperado: 40%.
+
+### 14.6. Consumo de orçamento
+
+Limite: R$ 800,00.
+
+Despesas: R$ 900,00.
+
+Resultado esperado:
+
+- Consumo de 112,5%.
+- Limite restante de -R$ 100,00.
+- Aviso de limite ultrapassado.
+- Novas despesas permitidas.
+
+## 15. Testes de responsividade
+
+Testar as seguintes larguras de referência:
+
+| Largura | Dispositivo representativo |
+|---|---|
+| 320px | Smartphone pequeno |
+| 375px | Smartphone |
+| 430px | Smartphone grande |
+| 768px | Tablet |
+| 1024px | Tablet em paisagem ou notebook pequeno |
+| 1366px | Notebook |
+| 1920px | Desktop |
+
+Verificar:
+
+- Ausência de rolagem horizontal indevida.
+- Adaptação dos cards.
+- Funcionamento do menu lateral.
+- Adaptação dos formulários.
+- Legibilidade dos indicadores.
+- Comportamento dos gráficos.
+- Acessibilidade dos botões.
+- Dimensões e comportamento dos modais.
+- Consistência nos temas claro e escuro.
+
+## 16. Testes de acessibilidade
+
+A avaliação deverá buscar conformidade com os critérios aplicáveis da WCAG 2.2 nível AA.
+
+Verificar:
+
+- Navegação por teclado.
+- Ordem de foco.
+- Indicadores de foco visíveis.
+- Contraste de texto.
+- Contraste de componentes interativos.
+- Labels associados aos campos.
+- Hierarquia de títulos.
+- Nomes acessíveis dos botões.
+- Fechamento e navegação em modais.
+- Comunicação de mensagens de erro.
+- Informações que não dependam exclusivamente de cores.
+- Alternativas textuais para gráficos.
+- Ampliação do conteúdo.
+- Preferências de redução de movimento.
+
+Ferramentas automatizadas poderão auxiliar na avaliação, mas não substituirão os testes manuais.
+
+A aprovação em uma ferramenta automatizada não deverá ser apresentada como comprovação completa de conformidade com a WCAG.
+
+## 17. Testes de compatibilidade
+
+Navegadores previstos:
+
+- Google Chrome.
+- Microsoft Edge.
+- Mozilla Firefox.
+- Safari, quando disponível.
+
+Fluxos prioritários:
+
+- Inicialização da aplicação.
+- Navegação.
+- Cadastro de transações.
+- Cálculos financeiros.
+- Persistência.
+- Formulários.
+- Temas.
+- Exportação e importação.
+
+O ambiente, o navegador e a versão utilizada deverão ser registrados.
+
+Caso algum navegador não esteja disponível para teste, essa limitação deverá ser informada.
+
+## 18. Testes automatizados
+
+Os testes automatizados deverão priorizar funções de negócio e operações de persistência.
+
+Exemplo conceitual:
+
+```javascript
+function assertEqual(resultado, esperado, descricao) {
+    if (resultado !== esperado) {
+        throw new Error(
+            `${descricao}: esperado ${esperado}, obtido ${resultado}`
+        );
+    }
+}
+```
+
+Diretrizes:
+
+- Cada teste deverá avaliar um comportamento identificável.
+- Utilizar resultados esperados independentes da implementação.
+- Testar entradas válidas e inválidas.
+- Testar casos extremos.
+- Evitar dependência de dados existentes no navegador.
+- Permitir repetição dos testes.
+- Informar claramente falhas.
+- Não alterar uma asserção apenas para obter aprovação.
+- Não ocultar testes reprovados.
+- Evitar dependências desnecessárias.
+
+A criação de testes automatizados deverá acompanhar o desenvolvimento das funcionalidades.
+
+## 19. Estratégia de testes por versão
+
+| Versão | Testes prioritários |
+|---|---|
+| V0.1 | Transações, categorias iniciais, saldo, histórico, filtros e persistência |
+| V0.2 | Gráficos, metas, orçamentos, categorias personalizadas, pesquisa e filtros complementares |
+| V0.3 | Contas a pagar, pagamentos, vencimentos, notificações e integridade entre entidades |
+| V0.4 | Relatórios, PDF, CSV, exportação e importação de backups |
+| V0.5 | Temas, perfil local e restauração |
+| V1.0 | Validação completa, regressão, responsividade, compatibilidade e acessibilidade |
+
+Cada versão deverá executar também os testes de regressão aplicáveis às funcionalidades anteriores.
+
+## 20. Gerenciamento de falhas
+
+As falhas identificadas deverão ser registradas e classificadas.
+
+### 20.1. Classificação de severidade
+
+| Severidade | Descrição | Exemplo |
+|---|---|---|
+| Crítica | Compromete dados ou cálculos financeiros essenciais | Pagamento duplicado ou perda de registros |
+| Alta | Impede o funcionamento de uma funcionalidade importante | Impossibilidade de cadastrar despesas |
+| Média | Afeta parcialmente uma funcionalidade | Filtro incorreto |
+| Baixa | Afeta aspectos secundários ou visuais | Espaçamento inconsistente |
+
+Priorizar a correção de falhas críticas e altas.
+
+A severidade representa o impacto do problema, enquanto a prioridade define a urgência de sua correção.
+
+### 20.2. Modelo de Bug Issue
+
+```text
+Título:
+[Descrição objetiva do problema]
+
+Ambiente:
+[Navegador e versão da aplicação]
+
+Módulo:
+[Funcionalidade afetada]
+
+Requisito relacionado:
+[RF ou RNF]
+
+Regra de negócio relacionada:
+[RN, quando aplicável]
+
+Pré-condições:
+[Estado necessário para reproduzir]
+
+Passos para reprodução:
+1.
+2.
+3.
+
+Resultado esperado:
+[Comportamento correto]
+
+Resultado obtido:
+[Comportamento observado]
+
+Severidade:
+[Crítica, alta, média ou baixa]
+
+Evidências:
+[Capturas de tela, mensagens de erro ou logs sem dados sensíveis]
+```
+
+### 20.3. Fluxo de correção
+
+1. Registrar a falha.
+2. Reproduzir o problema.
+3. Identificar a causa.
+4. Implementar a correção.
+5. Executar novamente o caso de teste.
+6. Executar testes de regressão.
+7. Registrar os resultados.
+8. Encerrar a Issue após aprovação.
+
+## 21. Critérios de entrada e saída
+
+### 21.1. Critérios de entrada
+
+Uma funcionalidade poderá iniciar sua etapa de testes quando:
+
+- O escopo estiver definido.
+- Os requisitos relacionados estiverem identificados.
+- As regras de negócio estiverem disponíveis.
+- A implementação estiver acessível no ambiente de teste.
+- Os dados necessários estiverem preparados.
+
+### 21.2. Critérios de saída
+
+Uma funcionalidade poderá ser considerada aprovada quando:
+
+- Os casos de teste aplicáveis apresentarem resultados satisfatórios.
+- As regras de negócio forem respeitadas.
+- Não existirem falhas críticas ou altas não resolvidas.
+- Os dados permanecerem consistentes.
+- Os testes de regressão aplicáveis forem aprovados.
+- As limitações conhecidas estiverem documentadas.
+- O responsável pelo projeto aprovar a entrega.
+
+Testes obrigatórios não executados deverão impedir a aprovação da funcionalidade até sua resolução ou revisão formal do critério de aceitação.
+
+## 22. Registro de execução
+
+Os resultados dos testes deverão ser registrados conforme o desenvolvimento.
+
+| ID | Versão | Resultado esperado | Resultado obtido | Status |
+|---|---|---|---|---|
+| CT001 | V0.1 | Receita registrada corretamente | A preencher | Pendente |
+| CT002 | V0.1 | Despesa registrada corretamente | A preencher | Pendente |
+| CT003 | V0.1 | Transação atualizada | A preencher | Pendente |
+
+O registro poderá ser mantido na documentação, nas Issues ou em relatórios de execução dos testes automatizados.
+
+Indicadores de acompanhamento:
+
+- Quantidade de testes aplicáveis.
+- Quantidade de testes executados.
+- Quantidade de testes aprovados.
+- Quantidade de testes reprovados.
+- Quantidade de testes bloqueados.
+- Falhas abertas por severidade.
+- Requisitos cobertos por testes.
+
+Não considerar testes pendentes ou bloqueados como aprovados.
+
+## 23. Diretrizes para agentes de IA
+
+Os agentes deverão:
+
+- Consultar este documento antes de implementar testes.
+- Identificar requisitos e regras relacionados à tarefa.
+- Criar cenários válidos e inválidos.
+- Testar os principais casos extremos.
+- Executar os testes disponíveis.
+- Corrigir falhas dentro do escopo solicitado.
+- Evitar alterações que apenas ocultem defeitos.
+- Preservar testes existentes.
+- Não modificar critérios de aceitação sem autorização.
+- Informar testes não executados.
+- Apresentar resultados reais.
+- Não declarar sucesso sem evidências.
+- Não introduzir dependências sem autorização.
+
+### Modelo de solicitação de testes
+
+```text
+Revise e teste a funcionalidade implementada.
+
+Consulte o AGENTS.md, os requisitos, as regras de negócio
+e o plano de testes.
+
+Identifique os casos de teste relacionados à tarefa.
+
+Execute os testes disponíveis e verifique possíveis regressões.
+
+Utilize dados fictícios e um ambiente de teste isolado.
+
+Apresente:
+- Casos de teste executados.
+- Resultados obtidos.
+- Problemas encontrados.
+- Correções realizadas.
+- Testes que não puderam ser executados.
+- Limitações identificadas.
+
+Não declare testes aprovados sem execução ou evidência.
+Não execute commits ou pushes sem autorização.
+```
+
+## 24. Validação final da V1.0
+
+Antes do lançamento oficial:
+
+- [ ] Validar os 27 requisitos funcionais.
+- [ ] Verificar os 13 requisitos não funcionais.
+- [ ] Verificar as 40 regras de negócio.
+- [ ] Executar todos os casos de teste obrigatórios aplicáveis.
+- [ ] Executar testes de regressão.
+- [ ] Revisar precisão monetária.
+- [ ] Revisar integridade referencial.
+- [ ] Validar persistência.
+- [ ] Validar importação e exportação.
+- [ ] Validar restauração.
+- [ ] Testar responsividade.
+- [ ] Verificar acessibilidade.
+- [ ] Verificar compatibilidade.
+- [ ] Revisar segurança e privacidade.
+- [ ] Validar a aplicação publicada.
+- [ ] Documentar limitações e resultados.
+- [ ] Obter aprovação do responsável pelo projeto.
+
+## 25. Histórico de revisões
+
+| Versão | Descrição |
+|---|---|
+| 1.0 | Definição inicial da estratégia de testes, 116 casos planejados e critérios de garantia de qualidade. |
+
+---
+
+Este documento estabelece a referência inicial de testes e garantia de qualidade do EconomizaAi V1.0.
+
+O plano deverá evoluir junto com a aplicação.
+
+A produtividade proporcionada pela inteligência artificial deverá ser acompanhada de revisão técnica, validação, testes e responsabilidade sobre as entregas.
