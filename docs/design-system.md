@@ -113,6 +113,13 @@ As cores não deverão ser utilizadas como único mecanismo de comunicação de 
 
 As cores das categorias deverão respeitar o modelo de dados definido em `docs/data-model.md`.
 
+### 5.6. Contraste de campos e alertas no tema claro
+
+As decisões da T02 preservam todos os tokens da paleta oficial e seguem os critérios de contraste da WCAG 2.2 AA.
+
+- **Campos de formulário (critério 1.4.11).** Quando o contorno for necessário para identificar o campo, utilizar `#526174` se a borda padrão não atingir 3:1 em relação ao fundo adjacente. Sobre branco, `#C7D4D0` oferece apenas 1,53:1, enquanto `#526174` alcança 6,32:1.
+- **Indicadores de alerta (critério 1.4.3).** Utilizar `#D5A24C` como fundo e `#111E32` no texto que identifica o alerta. Essa combinação oferece contraste de 7,25:1, acima do mínimo de 4,5:1 para texto comum. O amarelo como texto sobre branco alcançaria apenas 2,31:1.
+
 ## 6. Tipografia
 
 ### 6.1. Família tipográfica
@@ -679,6 +686,7 @@ Os tokens complementares, os breakpoints propostos e as cores semânticas dever�
 | Versão | Descrição |
 |---|---|
 | 1.0 | Consolidação inicial do Design System com base na inspeção do protótipo publicado. |
+| 1.1 | Registro das decisões de contraste da T02 para contornos de campos e indicadores de alerta no tema claro, com preservação da paleta oficial. |
 
 ---
 
