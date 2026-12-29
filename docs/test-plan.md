@@ -648,6 +648,23 @@ Os 18 cenários de [`tests/categories.test.js`](../tests/categories.test.js) est
 
 **Execução em 29/12/2026** — Chrome headless no Windows. Transações 19/19, persistência 29/29 e categorias 18/18. O roteiro temporário de interface passou em 1366 × 720 e 360 × 720 (emulação). Verificou os dois tipos, categorias, feedback, confirmação de descarte recusada, teclado e foco, envio repetido, recarga real, demais rotas e CT104. A falha simulada de escrita manteve o formulário aberto e a lista intacta. JSON inválido bloqueou o cadastro após recarga. Nenhum erro no console da aplicação. Outros navegadores, aparelho físico e leitor de tela não foram avaliados.
 
+### 18.4. Edição e exclusão de transações (T07)
+
+1. Inicie o servidor conforme a seção 18.3. Abra [Transações](http://127.0.0.1:8000/tests/transactions.html) e confira os 35 resultados. A suíte usa dados fictícios e armazenamento simulado. Recarregue para repetir.
+2. Execute também [Persistência](http://127.0.0.1:8000/tests/storage.html) e [Categorias](http://127.0.0.1:8000/tests/categories.html).
+3. Para testar a interface, use um perfil temporário isolado. Em [Transações](http://127.0.0.1:8000/#/transactions), cadastre dois registros fictícios. Edite um deles, troque o tipo, selecione uma categoria compatível e salve. Recarregue e confira os valores e IDs. Cancele uma exclusão e depois confirme. Confira o registro restante e, após excluir o último, o estado vazio.
+4. Use Tab, Enter e Escape. Confira o foco em Cancelar ao abrir a confirmação, o retorno à ação de origem ao cancelar e o foco em Nova transação ao excluir o último registro. Encerre o servidor com Ctrl+C.
+
+| Referência | Cobertura e resultado |
+|---|---|
+| RF03, RF05, RN01–RN05, RN10, RN11 · CT003 | Parcial. Edição dos cinco campos, ID e quantidade preservados, troca de tipo nos dois sentidos, validações e precisão até o maior inteiro seguro. Indicadores e histórico completo pendentes. |
+| RF04, RN08 · CT004 | Parcial. Confirmação explícita e remoção somente do ID escolhido. Recálculo de saldo pendente. |
+| RF04, RN08 · CT005 | Aprovado. Cancelamento sem escrita nem alteração dos registros. |
+| RF08, RN30 · CT076 | Aprovado para edição e exclusão. Falha de gravação preserva o estado anterior. Nova tentativa bem-sucedida e releitura verificadas. |
+| RN40 · CT088 | Aprovado para a proteção da transação. Conta fictícia vinculada impede exclusão e edição direta. IDs inexistentes também são rejeitados. |
+
+**Execução em 29/12/2026** — Chrome headless no Windows. Passaram os 16 casos novos e os 66 anteriores (35 de transações, 29 de persistência e 18 de categorias, total de 82). O roteiro temporário de interface passou nas larguras de 1366 e 360 px. Foram verificados preenchimento, troca de categoria, descarte e retorno ao cadastro, confirmação e cancelamento, falhas simuladas de escrita, mensagens, ações repetidas, recarga, estado vazio e navegação pelas rotas. Sem erros no console da aplicação. Em execução separada, Enter, Tab e Escape confirmaram a sequência de foco e o retorno após cancelar e excluir. A largura móvel foi simulada. Não foram avaliados aparelho físico, outros navegadores ou leitor de tela.
+
 ## 19. Estratégia de testes por versão
 
 | Versão | Testes prioritários |
