@@ -135,21 +135,25 @@
   display: none;
 }
 
+#deletion,
 #registration {
   width: min(28rem, 92vw);
   max-height: 92dvh;
   color: var(--color-text);
 }
 
+#deletion::backdrop,
 #registration::backdrop {
   background: color-mix(in srgb, var(--color-text) 45%, transparent);
 }
 
+#deletion[open],
 #registration form {
   display: grid;
   gap: var(--space-md);
 }
 
+#deletion .field-error:empty,
 #registration .field-error:empty {
   display: none;
 }
@@ -181,4 +185,17 @@
 #transactions > p:not(:empty),
 #records:not(:empty) {
   margin-top: var(--space-base);
+}
+
+#records li > :first-child {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+#records strong {
+  font-variant-numeric: tabular-nums;
+}
+
+#records .transaction-actions {
+  justify-content: flex-start;
 }

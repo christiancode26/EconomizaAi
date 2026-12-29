@@ -10,12 +10,16 @@ export function converterCentavos(entrada) {
   return Number.isSafeInteger(centavos) && centavos > 0 ? centavos : null;
 }
 
-export function formatarCentavos(centavos) {
+export function formatarEntrada(centavos) {
   if (!Number.isSafeInteger(centavos)) throw new RangeError('Centavos inválidos');
   // Passar a string decimal ao Intl evita perder centavos na divisão por 100.
   const digitos = String(Math.abs(centavos)).padStart(3, '0');
   const sinal = centavos < 0 ? '-' : '';
-  return moeda.format(sinal + digitos.slice(0, -2) + '.' + digitos.slice(-2));
+  return sinal + digitos.slice(0, -2) + ',' + digitos.slice(-2);
+}
+
+export function formatarCentavos(centavos) {
+  return moeda.format(formatarEntrada(centavos).replace(',', '.'));
 }
 
 export function dataLocal(agora = new Date()) {

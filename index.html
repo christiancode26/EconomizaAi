@@ -87,6 +87,7 @@
           <button class="button button-primary" id="new-transaction" disabled>Nova transação</button>
         </header>
         <p id="saved" role="status" class="status-success"></p>
+        <p id="operation-error" class="field-error" role="alert"></p>
         <p id="empty">Nenhuma transação cadastrada.</p>
         <ul id="records"></ul>
       </section>
@@ -124,6 +125,15 @@
             <button type="submit" class="button button-primary">Salvar</button>
           </div>
         </form>
+      </dialog>
+      <dialog class="card" id="deletion" aria-labelledby="deletion-title" aria-describedby="deletion-detail">
+        <h2 id="deletion-title">Excluir transação?</h2>
+        <p id="deletion-detail"></p>
+        <p role="alert" class="field-error"></p>
+        <div class="transaction-actions">
+          <button type="button" class="button button-secondary" autofocus>Cancelar</button>
+          <button type="button" class="button button-danger">Confirmar exclusão</button>
+        </div>
       </dialog>
     </main>
   </body>

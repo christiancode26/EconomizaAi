@@ -1,5 +1,5 @@
-import { prepararCadastro, gerarId } from '../js/modules/transactions.js';
-import { converterCentavos, formatarCentavos, dataLocal } from '../js/utils.js';
+import { prepararCadastro, gerarId, prepararEdicao, prepararExclusao, localizarTransacao } from '../js/modules/transactions.js';
+import { converterCentavos, formatarCentavos, formatarEntrada, dataLocal } from '../js/utils.js';
 import { carregarDados, criarEstadoInicial, salvarDados } from '../js/storage.js';
 
 const resultados = document.querySelector('#resultados');
@@ -113,6 +113,108 @@ teste('Recarregar e preservar a primeira gravação após falha na segunda', () 
   verificar(!salvarDados(prepararCadastro(anterior, despesa).dados, local).ok);
   verificar(anterior.transacoes.length === 1 && documento === JSON.stringify(anterior));
 });
+
+function criarCenario() {
+  const estado = criarEstadoInicial();
+  estado.transacoes = [{ ...despesa, id: 'a' }, { ...receita, descricao: 'Exemplo', id: 'b' }];
+  return estado;
+}
+
+teste('Editar os cinco campos mantendo ID, quantidade, posição e demais registros', () => {
+  const estado = criarCenario();
+  const antes = JSON.stringify(estado);
+  const novo = prepararEdicao(estado, 'a', { ...receita, id: 'outro' }).dados;
+  verificar(novo.transacoes.length === 2 && novo.transacoes[0].id === 'a');
+  const t = localizarTransacao(novo, 'a');
+  verificar(t.descricao === 'Exemplo' && t.valorCentavos === receita.valorCentavos);
+  verificar(t.data === receita.data && t.tipo === 'receita' && t.categoriaId === receita.categoriaId);
+  verificar(novo.transacoes[1] === estado.transacoes[1] && JSON.stringify(estado) === antes);
+});
+
+teste('Trocar receita por despesa', () => {
+  const novo = prepararEdicao(criarCenario(), 'b', despesa).dados;
+  verificar(localizarTransacao(novo, 'b').tipo === 'despesa');
+});
+
+teste('Preencher e salvar novamente sem perda de centavos', () => {
+  for (const valor of [1, 29, 1050, Number.MAX_SAFE_INTEGER - 1, Number.MAX_SAFE_INTEGER]) {
+    const valorCentavos = converterCentavos(formatarEntrada(valor));
+    const novo = prepararEdicao(criarCenario(), 'a', { ...despesa, valorCentavos }).dados;
+    verificar(novo.transacoes[0].valorCentavos === valor);
+  }
+});
+
+for (const [campo, alteracao] of [
+  ['categoriaId', { tipo: 'receita' }],
+  ['descricao', { descricao: '   ' }],
+  ['valor', { valorCentavos: 0 }],
+  ['tipo', { tipo: 'outro' }],
+  ['data', { data: dataLocal(amanha) }],
+]) {
+  teste('Rejeitar edição inválida de ' + campo, () => {
+    const estado = criarCenario();
+    const antes = JSON.stringify(estado);
+    const resultado = prepararEdicao(estado, 'a', { ...despesa, ...alteracao });
+    verificar(!resultado.ok && resultado.erros[campo] && JSON.stringify(estado) === antes);
+  });
+}
+
+teste('Excluir somente o ID confirmado preservando o estado anterior', () => {
+  const estado = criarCenario();
+  const antes = JSON.stringify(estado);
+  const novo = prepararExclusao(estado, 'a', true).dados;
+  verificar(novo.transacoes.length === 1 && novo.transacoes[0] === estado.transacoes[1]);
+  verificar(JSON.stringify(estado) === antes);
+});
+
+teste('Cancelamento ou ausência de confirmação não autoriza gravação', () => {
+  const estado = criarCenario();
+  const antes = JSON.stringify(estado);
+  let escritas = 0;
+  const local = { getItem: () => antes, setItem: () => { escritas++; } };
+  for (const resposta of [false, undefined, 'true']) {
+    const resultado = prepararExclusao(estado, 'a', resposta);
+    if (resultado.ok) salvarDados(resultado.dados, local);
+    verificar(resultado.cancelada && !resultado.dados);
+  }
+  verificar(escritas === 0 && JSON.stringify(estado) === antes);
+});
+
+for (const [nome, preparar] of [
+  ['edição', (estado, id) => prepararEdicao(estado, id, receita)],
+  ['exclusão', (estado, id) => prepararExclusao(estado, id, true)],
+]) {
+  teste('ID inexistente impede ' + nome, () => {
+    const estado = criarCenario();
+    const antes = JSON.stringify(estado);
+    const resultado = preparar(estado, 'ausente');
+    verificar(!resultado.ok && resultado.erro && JSON.stringify(estado) === antes);
+  });
+
+  teste('Pagamento vinculado impede ' + nome, () => {
+    const estado = criarCenario();
+    estado.contasPagar.push({
+      id: 'conta', descricao: 'Teste', categoriaId: despesa.categoriaId,
+      dataVencimento: despesa.data, valorCentavos: despesa.valorCentavos, transacaoId: 'a',
+    });
+    const antes = JSON.stringify(estado);
+    const resultado = preparar(estado, 'a');
+    verificar(!resultado.ok && resultado.erro.includes('Contas a pagar'));
+    verificar(JSON.stringify(estado) === antes && preparar(estado, 'b').ok);
+  });
+
+  teste('Falha de escrita e recarga após nova tentativa de ' + nome, () => {
+    const estado = criarCenario();
+    const antes = JSON.stringify(estado);
+    let documento = antes;
+    const local = { getItem: () => documento, setItem() { throw Error(); } };
+    const novo = preparar(estado, 'a').dados;
+    verificar(!salvarDados(novo, local).ok && documento === antes && JSON.stringify(estado) === antes);
+    local.setItem = (_, valor) => { documento = valor; };
+    verificar(salvarDados(novo, local).ok);
+    verificar(JSON.stringify(carregarDados(local).dados) === JSON.stringify(novo));
+  });
+}
 
 document.querySelector('#resumo').textContent =
   aprovados + ' de ' + resultados.childElementCount + ' testes aprovados.';

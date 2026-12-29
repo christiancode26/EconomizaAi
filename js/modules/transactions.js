@@ -1,4 +1,4 @@
-﻿import { dataLocal, dataValida } from '../utils.js';
+import { dataLocal, dataValida } from '../utils.js';
 
 export function categoriaCompativel(categorias, categoriaId, tipo) {
   return categorias.some(c => c.id === categoriaId && c.tipo === tipo);
@@ -33,7 +33,7 @@ export function gerarId(transacoes, gerador = globalThis.crypto) {
   return prefixo + '-' + indice;
 }
 
-export function criarTransacao(entrada, estado) {
+function montarRegistro(entrada, estado, id) {
   const erros = validarTransacao(entrada, estado.categorias);
   if (Object.keys(erros).length) return { ok: false, erros };
 
@@ -41,11 +41,15 @@ export function criarTransacao(entrada, estado) {
   return {
     ok: true,
     transacao: {
-      id: gerarId(estado.transacoes),
+      id: id ?? gerarId(estado.transacoes),
       descricao: descricao.trim(),
       valorCentavos, tipo, data, categoriaId,
     },
   };
+}
+
+export function criarTransacao(entrada, estado) {
+  return montarRegistro(entrada, estado);
 }
 
 export function prepararCadastro(estado, entrada) {
@@ -55,4 +59,40 @@ export function prepararCadastro(estado, entrada) {
     ok: true,
     dados: { ...estado, transacoes: [...estado.transacoes, resultado.transacao] },
   };
+}
+
+export function vinculadaAPagamento(estado, id) {
+  return estado.contasPagar.some(conta => conta.transacaoId === id);
+}
+
+export function localizarTransacao(estado, id) {
+  return estado.transacoes.find(registro => registro.id === id);
+}
+
+export function verificarOperacao(estado, id) {
+  const transacao = localizarTransacao(estado, id);
+  if (!transacao) return { ok: false, erro: 'Transação não encontrada.' };
+  if (vinculadaAPagamento(estado, id)) {
+    return { ok: false, erro: 'Esta transação está vinculada a um pagamento. Gerencie o pagamento em Contas a pagar.' };
+  }
+  return { ok: true, transacao };
+}
+
+export function prepararEdicao(estado, id, entrada) {
+  const alvo = verificarOperacao(estado, id);
+  if (!alvo.ok) return alvo;
+  const resultado = montarRegistro(entrada, estado, alvo.transacao.id);
+  if (!resultado.ok) return resultado;
+
+  const transacoes = estado.transacoes.map(t => t.id === id ? resultado.transacao : t);
+  return { ok: true, dados: { ...estado, transacoes } };
+}
+
+export function prepararExclusao(estado, id, confirmada) {
+  const alvo = verificarOperacao(estado, id);
+  if (!alvo.ok) return alvo;
+  if (confirmada !== true) return { ok: false, cancelada: true };
+
+  const transacoes = estado.transacoes.filter(t => t.id !== id);
+  return { ok: true, dados: { ...estado, transacoes } };
 }
