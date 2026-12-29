@@ -1,15 +1,22 @@
 import {
-  prepararCadastro, prepararEdicao, prepararExclusao, verificarOperacao,
+  filtrarTransacoes, prepararCadastro, prepararEdicao, prepararExclusao, verificarOperacao,
 } from './modules/transactions.js';
 import { converterCentavos, dataLocal, formatarCentavos, formatarEntrada } from './utils.js';
 import { salvarDados } from './storage.js';
 
-function renderizarRegistros({ transacoes, categorias }) {
+function renderizarRegistros({ transacoes, categorias }, registros) {
   const lista = document.querySelector('#records');
   const nomes = new Map(categorias.map(c => [c.id, c.nome]));
   lista.replaceChildren();
-  document.querySelector('#empty').hidden = transacoes.length > 0;
-  for (const registro of transacoes) {
+  const quantidade = registros.length;
+  document.querySelector('#result-count').textContent = quantidade === 1
+    ? '1 transação encontrada' : quantidade + ' transações encontradas';
+  const vazio = document.querySelector('#empty');
+  vazio.hidden = quantidade > 0;
+  vazio.textContent = transacoes.length === 0
+    ? 'Nenhuma transação cadastrada.'
+    : 'Nenhuma transação corresponde aos filtros. Use “Limpar filtros” para ver todas.';
+  for (const registro of registros) {
     const item = document.createElement('li');
     const texto = document.createElement('div');
     texto.textContent = registro.descricao;
@@ -33,7 +40,7 @@ function renderizarRegistros({ transacoes, categorias }) {
       acoes.append(botao);
     }
     item.append(texto, valor, acoes);
-    lista.prepend(item);
+    lista.append(item);
   }
 }
 
@@ -72,9 +79,54 @@ export function iniciarCadastro(estado) {
     form.querySelector('[aria-invalid="true"]')?.focus();
   }
 
+  const filtros = document.querySelector('#filters');
+  const limpar = document.querySelector('#clear-filters');
+  const erroFiltro = document.querySelector('#filter-error');
+  let aplicados = {};
+
+  function atualizarHistorico(criterios = aplicados) {
+    const consulta = filtrarTransacoes(estado.transacoes, criterios);
+    if (!consulta.ok) {
+      const campo = filtros.elements[consulta.campo];
+      campo.setAttribute('aria-invalid', 'true');
+      erroFiltro.textContent = consulta.erro + ' A lista mantém os últimos filtros válidos.';
+      campo.focus();
+      return;
+    }
+    aplicados = criterios;
+    renderizarRegistros(estado, consulta.dados);
+  }
+
+  function aplicarFiltros() {
+    limparAvisos();
+    erroFiltro.textContent = '';
+    const criterios = Object.fromEntries(new FormData(filtros));
+    for (const campo of filtros.querySelectorAll('input[type="date"]')) {
+      campo.removeAttribute('aria-invalid');
+      // O navegador também entrega texto vazio para uma data parcialmente preenchida.
+      if (campo.validity.badInput) criterios[campo.name] = null;
+    }
+    atualizarHistorico(criterios);
+  }
+
+  filtros.addEventListener('submit', event => {
+    event.preventDefault();
+    aplicarFiltros();
+  });
+
+  limpar.addEventListener('click', () => {
+    filtros.reset();
+    aplicarFiltros();
+    filtros.elements.dataInicial.focus();
+  });
+
   if (estado) {
     abrir.disabled = false;
-    renderizarRegistros(estado);
+    for (const categoria of estado.categorias) {
+      const tipo = categoria.tipo === 'receita' ? 'Receita' : 'Despesa';
+      filtros.elements.categoriaId.add(new Option(categoria.nome + ' · ' + tipo, categoria.id));
+    }
+    atualizarHistorico();
   }
 
   function limparAvisos() {
@@ -169,11 +221,13 @@ export function iniciarCadastro(estado) {
     alterado = false;
     const indice = [...lista.children].indexOf(origem.closest('li'));
     dialogo.close();
-    renderizarRegistros(estado);
+    atualizarHistorico();
     sucesso.textContent = mensagem;
-    // A renderização substitui os botões. Após excluir, focar um vizinho.
-    const linha = lista.children[Math.min(indice, lista.children.length - 1)];
-    (linha?.querySelector('button') ?? abrir).focus();
+    // A edição pode mover a linha ou retirá-la da consulta. O índice só orienta o foco.
+    const linhas = [...lista.children];
+    const linha = linhas.find(item => item.dataset.id === idAtual) ?? linhas[Math.min(indice, linhas.length - 1)];
+    const alternativa = !linhas.length && estado.transacoes.length ? limpar : abrir;
+    (linha?.querySelector('button') ?? alternativa).focus();
   }
 
   form.addEventListener('submit', event => {

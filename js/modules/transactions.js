@@ -96,3 +96,30 @@ export function prepararExclusao(estado, id, confirmada) {
   const transacoes = estado.transacoes.filter(t => t.id !== id);
   return { ok: true, dados: { ...estado, transacoes } };
 }
+
+export function ordenarTransacoes(transacoes) {
+  // O cadastro acrescenta ao final. A ordenação estável mantém os empates na ordem inversa.
+  return [...transacoes].reverse().sort((a, b) => {
+    if (a.data === b.data) return 0;
+    return a.data > b.data ? -1 : 1;
+  });
+}
+
+export function filtrarTransacoes(transacoes, { dataInicial = '', dataFinal = '', categoriaId = '' } = {}) {
+  for (const [campo, data] of Object.entries({ dataInicial, dataFinal })) {
+    if (data !== '' && (!dataValida(data) || data.startsWith('0000'))) {
+      const limite = campo === 'dataInicial' ? 'inicial' : 'final';
+      return { ok: false, campo, erro: 'Informe uma data ' + limite + ' válida.' };
+    }
+  }
+  if (dataInicial && dataFinal && dataInicial > dataFinal) {
+    return { ok: false, campo: 'dataInicial', erro: 'A data inicial não pode ser posterior à data final.' };
+  }
+
+  const registros = transacoes.filter(t =>
+    (!dataInicial || t.data >= dataInicial) &&
+    (!dataFinal || t.data <= dataFinal) &&
+    (!categoriaId || t.categoriaId === categoriaId)
+  );
+  return { ok: true, dados: ordenarTransacoes(registros) };
+}

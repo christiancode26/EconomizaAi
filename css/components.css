@@ -199,3 +199,42 @@
 #records .transaction-actions {
   justify-content: flex-start;
 }
+
+#filters {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: var(--space-base);
+  border-top: var(--border);
+  margin-top: var(--space-base);
+  padding-top: var(--space-base);
+}
+
+#filters .field {
+  flex: 1 1 10rem;
+}
+
+#filters .field:has(select) {
+  flex-basis: 16rem;
+}
+
+#filters .transaction-actions {
+  justify-content: flex-start;
+}
+
+#result-count {
+  color: var(--color-text-muted);
+  font-weight: var(--weight-medium);
+}
+
+@media (max-width: 40rem) {
+  #filters .field,
+  #filters .transaction-actions,
+  #records li > :first-child {
+    flex-basis: 100%;
+  }
+
+  #filters button {
+    flex: 1 1 7rem;
+  }
+}

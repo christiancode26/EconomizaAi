@@ -1,4 +1,7 @@
-import { prepararCadastro, gerarId, prepararEdicao, prepararExclusao, localizarTransacao } from '../js/modules/transactions.js';
+import {
+  prepararCadastro, gerarId, prepararEdicao, prepararExclusao, localizarTransacao,
+  filtrarTransacoes, ordenarTransacoes,
+} from '../js/modules/transactions.js';
 import { converterCentavos, formatarCentavos, formatarEntrada, dataLocal } from '../js/utils.js';
 import { carregarDados, criarEstadoInicial, salvarDados } from '../js/storage.js';
 
@@ -215,6 +218,93 @@ for (const [nome, preparar] of [
     verificar(JSON.stringify(carregarDados(local).dados) === JSON.stringify(novo));
   });
 }
+
+const historico = Object.freeze([
+  { ...receita, id: 'a', data: '2024-03-01' },
+  { ...despesa, id: 'b', data: '2024-02-29' },
+  { ...despesa, id: 'c', data: '2023-12-31' },
+  { ...receita, id: 'd', data: '2024-02-29' },
+  { ...despesa, id: 'e', data: '2024-03-31' },
+].map(Object.freeze));
+
+function conferirHistorico(lista, filtros, esperado) {
+  const consulta = filtrarTransacoes(lista, filtros);
+  verificar(consulta.ok);
+  verificar(consulta.dados.map(t => t.id).join(',') === esperado);
+  verificar(consulta.dados.every(t => lista.includes(t)));
+}
+
+const periodo = { dataInicial: '2024-02-29', dataFinal: '2024-03-01' };
+const mercado = { categoriaId: despesa.categoriaId };
+
+for (const [nome, filtros, esperado] of [
+  ['CT009 — Histórico completo', undefined, 'e,a,d,b,c'],
+  ['CT011 — Somente início inclusivo', { dataInicial: periodo.dataInicial }, 'e,a,d,b'],
+  ['CT011 — Somente fim inclusivo', { dataFinal: periodo.dataFinal }, 'a,d,b,c'],
+  ['CT011 — Intervalo fechado', periodo, 'a,d,b'],
+  ['Mesmo dia, cadastro mais recente primeiro', { ...periodo, dataFinal: periodo.dataInicial }, 'd,b'],
+  ['CT012 — Categoria por ID', mercado, 'e,b,c'],
+  ['Nome não substitui ID', { categoriaId: 'Alimentação' }, ''],
+  ['CT013 — Categoria e período simultâneos', { ...mercado, ...periodo }, 'b'],
+  ['Período sem resultados', { dataFinal: '2023-01-01' }, ''],
+  ['Consulta futura permitida', { dataInicial: '9999-12-31' }, ''],
+  ['Limites e categoria vazios', { dataInicial: '', dataFinal: '', categoriaId: '' }, 'e,a,d,b,c'],
+]) {
+  teste(nome, () => conferirHistorico(historico, filtros, esperado));
+}
+
+teste('Ordenação preserva coleção original e identidade dos registros', () => {
+  const ordenados = ordenarTransacoes(historico);
+  verificar(ordenados !== historico && ordenados[0] === historico[4]);
+  verificar(ordenados[2] === historico[3] && ordenados[3] === historico[1]);
+  verificar(historico.map(t => t.id).join('') === 'abcde');
+});
+
+teste('CT013 — Limpar após combinar filtros recupera todo o histórico', () => {
+  conferirHistorico(historico, { ...periodo, ...mercado }, 'b');
+  conferirHistorico(historico, {}, 'e,a,d,b,c');
+});
+
+for (const [nome, filtros] of [
+  ['Intervalo invertido', { dataInicial: '2024-01-01', dataFinal: '2023-12-31' }],
+  ['Início inexistente', { dataInicial: '2023-02-29' }],
+  ['Fim inexistente', { dataFinal: '2024-04-31' }],
+  ['Ano zero', { dataInicial: '0000-01-01' }],
+  ['Data incompleta', { dataFinal: null }],
+  ['Formato inválido', { dataInicial: '01/03/2024' }],
+]) {
+  teste(nome, () => {
+    const consulta = filtrarTransacoes(historico, filtros);
+    verificar(!consulta.ok && consulta.erro && consulta.campo && !consulta.dados);
+  });
+}
+
+teste('Cadastro sob filtro inclui somente registros correspondentes', () => {
+  const inicial = criarEstadoInicial();
+  const primeiro = prepararCadastro(inicial, despesa).dados;
+  const segundo = prepararCadastro(primeiro, receita).dados;
+  conferirHistorico(segundo.transacoes, mercado, primeiro.transacoes[0].id);
+  verificar(segundo.transacoes.length === 2);
+});
+
+teste('Editar pelo ID retira apenas a correspondência do filtro', () => {
+  const estado = { ...criarEstadoInicial(), transacoes: historico };
+  const filtros = { ...mercado, ...periodo };
+  const [alvo] = filtrarTransacoes(historico, filtros).dados;
+  const novo = prepararEdicao(estado, alvo.id, { ...despesa, data: '2024-01-01' }).dados;
+  conferirHistorico(novo.transacoes, filtros, '');
+  conferirHistorico(novo.transacoes, {}, 'e,a,d,b,c');
+  verificar(localizarTransacao(novo, 'b').data === '2024-01-01' && novo.transacoes[0] === historico[0]);
+});
+
+teste('Excluir pelo ID filtrado preserva registros ocultos', () => {
+  const estado = { ...criarEstadoInicial(), transacoes: historico };
+  const [alvo] = filtrarTransacoes(historico, mercado).dados;
+  const novo = prepararExclusao(estado, alvo.id, true).dados;
+  conferirHistorico(novo.transacoes, mercado, 'b,c');
+  conferirHistorico(novo.transacoes, {}, 'a,d,b,c');
+  verificar(!localizarTransacao(novo, 'e'));
+});
 
 document.querySelector('#resumo').textContent =
   aprovados + ' de ' + resultados.childElementCount + ' testes aprovados.';

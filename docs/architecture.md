@@ -276,7 +276,7 @@ Estilos específicos de outros módulos poderão ser separados conforme o cresci
 |---|---|
 | app.js | Inicialização e coordenação da aplicação. |
 | storage.js | Interface de persistência e recuperação de dados. |
-| registration.js | Controla o formulário e a lista de transações. Chama prepararCadastro e só atualiza o estado da seção após sucesso de salvarDados. |
+| registration.js | Controla o CRUD e o histórico. Mantém os últimos filtros válidos em memória, separados dos campos em edição. Reaplica a consulta após sucesso de salvarDados. |
 | utils.js | Conversão e apresentação monetária, data local e validação de calendário compartilhada com storage.js. |
 
 ### 8.3. Módulos funcionais
@@ -494,7 +494,8 @@ Exemplos conceituais de responsabilidades:
 |---|---|
 | validarTransacao() | Verificar os dados de uma transação. |
 | calcularSaldoGlobal() e calcularSaldoAcumulado() | Calcular os saldos da RN06. |
-| filtrarTransacoes() | Aplicar filtros ao histórico. |
+| filtrarTransacoes(transacoes, filtros) | Combinar dataInicial e dataFinal inclusivas e categoriaId. Campos omitidos ou vazios não restringem a consulta. Retorna `{ ok: true, dados }` com a lista ordenada ou `{ ok: false, campo, erro }` para período inválido. |
+| ordenarTransacoes(transacoes) | Ordenar uma cópia por data decrescente. Nos empates, priorizar o último cadastro pela ordem inversa da coleção, preservada na edição. |
 | calcularProgressoMeta() | Calcular o progresso de uma meta. |
 | calcularConsumoOrcamento() | Calcular despesas e limites. |
 | obterSituacaoConta() | Determinar a situação de uma conta. |
