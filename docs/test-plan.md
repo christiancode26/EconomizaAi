@@ -691,6 +691,26 @@ Também foram testados anos extremos, fevereiro comum e bissexto, mudanças de m
 
 O CT117 passou na camada de cálculo. A seleção de período e a atualização automática dos indicadores no dashboard serão verificadas na T10. A execução não cobre outros navegadores.
 
+### 18.6. Histórico financeiro e filtros (T09)
+
+1. Na raiz do repositório, execute `python -m http.server 8000 --bind 127.0.0.1`.
+2. Abra [Transações e histórico](http://127.0.0.1:8000/tests/transactions.html). A suíte executa 57 testes com dados fictícios. Recarregue para repetir. Confira também [Persistência](http://127.0.0.1:8000/tests/storage.html), [Categorias](http://127.0.0.1:8000/tests/categories.html) e [Cálculos](http://127.0.0.1:8000/tests/dashboard.html).
+3. Em perfil temporário isolado, abra [Transações](http://127.0.0.1:8000/#/transactions). Cadastre lançamentos em datas fora de ordem, incluindo dois no mesmo dia e categorias diferentes. Confira os campos, a contagem e a ordem.
+4. Aplique um intervalo e uma categoria. Inverta as datas e confirme que o erro mantém a última lista válida. Limpe os filtros. Consulte um período futuro sem registros e confira a orientação de limpeza.
+5. Com uma categoria aplicada, cadastre registros dentro e fora da seleção. Altere a data para mover uma linha e depois troque a categoria para removê-la da consulta. Exclua um registro visível. Limpe os filtros e confira pelos IDs que o editado permanece e apenas o escolhido foi excluído. Recarregue para verificar que os filtros são temporários. Encerre com Ctrl+C.
+
+| Referência | Cobertura |
+|---|---|
+| RF07 · CT009 | Histórico completo em ordem decrescente, cadastro mais recente primeiro em empates, identidade e coleção original preservadas. |
+| RF09 · CT011 | Início ou fim isolado, intervalo inclusivo, dia único, consulta futura, datas inexistentes, incompletas ou invertidas. |
+| RF09 · CT012 | Categoria pelo identificador. O nome não substitui o ID. |
+| RF09 · CT013 | Combinação simultânea, consulta vazia, limpeza e recuperação de todos os registros ordenados. |
+| RF01–RF04, RF07, RF09 | Cadastro, edição e exclusão sob filtros ativos, reordenação e preservação dos registros ocultos. A integração visual com indicadores continua pendente. |
+
+**Execução em 29/12/2026** — Chrome headless no Windows. Passaram os 22 novos testes e os 108 anteriores. Transações 57/57, persistência 29/29, categorias 18/18 e cálculos 26/26. Total de 130/130.
+
+O roteiro temporário de interface passou em 1366, 360 e 320 px. Verificou estados vazios, Tab e Enter para aplicar, erro de intervalo com retorno do foco, combinação e limpeza sem escritas, contagem, CRUD por ID, foco após reordenação, outras rotas e recarga. O maior valor seguro foi apresentado sem transbordamento horizontal. Nenhum erro observado no console. As larguras móveis foram emuladas. Aparelho físico, outros navegadores e leitor de tela não foram avaliados.
+
 ## 19. Estratégia de testes por versão
 
 | Versão | Testes prioritários |

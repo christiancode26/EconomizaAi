@@ -83,9 +83,31 @@
       </section>
       <section id="transactions" class="card" hidden>
         <header class="transaction-actions">
-          <h2>Registros</h2>
+          <h2>Histórico financeiro</h2>
           <button class="button button-primary" id="new-transaction" disabled>Nova transação</button>
         </header>
+        <form id="filters" aria-label="Filtros do histórico" novalidate autocomplete="off">
+          <div class="field">
+            <label for="start-date">Data inicial</label>
+            <input class="control" id="start-date" type="date" name="dataInicial" aria-describedby="filter-error">
+          </div>
+          <div class="field">
+            <label for="end-date">Data final</label>
+            <input class="control" id="end-date" type="date" name="dataFinal" aria-describedby="filter-error">
+          </div>
+          <div class="field">
+            <label for="filter-category">Categoria</label>
+            <select class="control" id="filter-category" name="categoriaId">
+              <option value="">Todas as categorias</option>
+            </select>
+          </div>
+          <div class="transaction-actions">
+            <button class="button button-primary" type="submit">Aplicar filtros</button>
+            <button class="button button-secondary" type="button" id="clear-filters">Limpar filtros</button>
+          </div>
+        </form>
+        <p id="filter-error" role="alert" class="field-error"></p>
+        <p id="result-count" role="status" aria-atomic="true"></p>
         <p id="saved" role="status" class="status-success"></p>
         <p id="operation-error" class="field-error" role="alert"></p>
         <p id="empty">Nenhuma transação cadastrada.</p>
