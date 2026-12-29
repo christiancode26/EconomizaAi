@@ -130,3 +130,55 @@
     transition: box-shadow 120ms, border-color 120ms;
   }
 }
+
+.placeholder[hidden] {
+  display: none;
+}
+
+#registration {
+  width: min(28rem, 92vw);
+  max-height: 92dvh;
+  color: var(--color-text);
+}
+
+#registration::backdrop {
+  background: color-mix(in srgb, var(--color-text) 45%, transparent);
+}
+
+#registration form {
+  display: grid;
+  gap: var(--space-md);
+}
+
+#registration .field-error:empty {
+  display: none;
+}
+
+.transaction-actions,
+#records li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+#records {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+#records li {
+  border-top: var(--border);
+  padding-block: var(--space-md);
+}
+
+#records small {
+  display: block;
+}
+
+#transactions > p:not(:empty),
+#records:not(:empty) {
+  margin-top: var(--space-base);
+}

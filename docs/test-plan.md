@@ -602,7 +602,7 @@ A criação de testes automatizados deverá acompanhar o desenvolvimento das fun
 2. Abra [a suíte de persistência](http://127.0.0.1:8000/tests/storage.html). A execução é automática. Confira o resumo e cada resultado. Recarregue para repetir.
 3. Encerre o servidor com Ctrl+C.
 
-A suíte usa armazenamento simulado e dados fictícios. Para verificar a integração real, abra a aplicação em um perfil temporário isolado, confira a chave `economizaai_data` nas ferramentas do navegador e recarregue a página. Para o CT095, feche e reabra o navegador com o mesmo perfil, endereço e porta. O CT010 depende do cadastro de transações.
+A suíte usa armazenamento simulado e dados fictícios. Para verificar a integração real, abra a aplicação em um perfil temporário isolado, confira a chave `economizaai_data` nas ferramentas do navegador e recarregue a página. Para o CT095, feche e reabra o navegador com o mesmo perfil, endereço e porta. O CT010 é verificado na seção 18.3.
 
 ### 18.2. Categorias predefinidas (T05)
 
@@ -629,6 +629,24 @@ Os 18 cenários de [`tests/categories.test.js`](../tests/categories.test.js) est
 |---|---|
 | Categorias predefinidas | 18 de 18 aprovados, incluindo o CT057 |
 | Regressão da persistência | 29 de 29 aprovados |
+
+### 18.3. Cadastro de transações (T06)
+
+1. Na raiz do repositório, execute `python -m http.server 8000 --bind 127.0.0.1`.
+2. Abra [a suíte de transações](http://127.0.0.1:8000/tests/transactions.html). Confira o resumo e os casos individuais. Recarregue para repetir com armazenamento simulado. Execute também as suítes das seções 18.1 e 18.2.
+3. Em perfil temporário isolado, abra [Transações](http://127.0.0.1:8000/#/transactions). Cadastre uma despesa antes de qualquer receita, recarregue e confira a lista. Adicione uma receita. Verifique as categorias ao trocar o tipo, os erros por campo, Tab, Escape, cancelamento e retorno do foco. Encerre o servidor com Ctrl+C.
+
+| Referência | Cobertura |
+|---|---|
+| RF01, RF02, RN09 · CT001, CT002, CT051 | Parcial. Cadastro de receita de R$ 1.000,00 e despesa de R$ 200,00 sem saldo prévio. Cálculos e histórico completo pendentes. |
+| RF05, RN05 · CT006, CT007 | Categorias compatíveis, incompatíveis e inexistentes. |
+| RN01–RN04 · CT047–CT050 | IDs únicos com colisão e indisponibilidade de UUID, descrição aparada ou vazia, valor e tipo. |
+| RN10 · CT052, CT053 | Hoje local, 29 de fevereiro válido no passado, data futura, inválida e malformada. |
+| RN11, RNF13 · CT055, CT056 | Separadores, precisão, conversão e apresentação até o limite seguro, rejeição de excesso. |
+| RF08, RN30 · CT010, CT076 | Releitura e falha de escrita com preservação do documento e do estado. |
+| CT104 | Verificação na interface com descrição contendo marcação HTML exibida literalmente. |
+
+**Execução em 29/12/2026** — Chrome headless no Windows. Transações 19/19, persistência 29/29 e categorias 18/18. O roteiro temporário de interface passou em 1366 × 720 e 360 × 720 (emulação). Verificou os dois tipos, categorias, feedback, confirmação de descarte recusada, teclado e foco, envio repetido, recarga real, demais rotas e CT104. A falha simulada de escrita manteve o formulário aberto e a lista intacta. JSON inválido bloqueou o cadastro após recarga. Nenhum erro no console da aplicação. Outros navegadores, aparelho físico e leitor de tela não foram avaliados.
 
 ## 19. Estratégia de testes por versão
 

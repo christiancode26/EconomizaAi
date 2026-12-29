@@ -1,3 +1,4 @@
+import { iniciarCadastro } from './registration.js';
 import { carregarDados } from './storage.js';
 
 const sidebar = document.querySelector('#sidebar');
@@ -14,6 +15,8 @@ if (estado === null) {
   document.querySelector('#storage-error').textContent =
     `${carregamento.erro} Os dados existentes foram preservados. Apenas a navegação está disponível.`;
 }
+
+const alternarCadastro = iniciarCadastro(estado);
 
 function setMenuOpen(open) {
   if (!open && sidebar.contains(document.activeElement)) {
@@ -37,6 +40,9 @@ function showSection(moveFocus = true) {
   activeLink.setAttribute('aria-current', 'page');
   pageTitle.textContent = activeLink.title;
   document.title = `${activeLink.title} | EconomizaAi`;
+  const transacoes = activeLink.hash === '#/transactions';
+  description.closest('.placeholder').hidden = transacoes;
+  alternarCadastro(transacoes);
   description.textContent = activeLink.dataset.description;
 
   if (!desktop.matches) setMenuOpen(false);
