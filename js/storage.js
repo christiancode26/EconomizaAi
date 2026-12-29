@@ -1,3 +1,4 @@
+import { dataValida } from './utils.js';
 import { categoriasValidas, obterCategoriasPredefinidas, prepararCategorias } from './modules/categories.js';
 
 const STORAGE_KEY = 'economizaai_data';
@@ -29,12 +30,6 @@ function objeto(valor) {
 
 function texto(valor) {
   return typeof valor === 'string' && valor.trim() !== '';
-}
-
-function dataValida(valor) {
-  if (typeof valor !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
-  const data = new Date(valor);
-  return Number.isFinite(data.getTime()) && data.toISOString().slice(0, 10) === valor;
 }
 
 function positivo(valor) {

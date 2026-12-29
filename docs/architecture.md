@@ -221,6 +221,7 @@ economiza-ai/
 │   └── responsive.css
 ├── js/
 │   ├── app.js
+│   ├── registration.js
 │   ├── storage.js
 │   ├── utils.js
 │   └── modules/
@@ -275,7 +276,8 @@ Estilos específicos de outros módulos poderão ser separados conforme o cresci
 |---|---|
 | app.js | Inicialização e coordenação da aplicação. |
 | storage.js | Interface de persistência e recuperação de dados. |
-| utils.js | Funções utilitárias compartilhadas. |
+| registration.js | Controla o formulário e a lista de transações. Chama prepararCadastro e só atualiza o estado da seção após sucesso de salvarDados. |
+| utils.js | Conversão e apresentação monetária, data local e validação de calendário compartilhada com storage.js. |
 
 ### 8.3. Módulos funcionais
 
