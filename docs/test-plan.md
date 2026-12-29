@@ -665,6 +665,32 @@ Os 18 cenários de [`tests/categories.test.js`](../tests/categories.test.js) est
 
 **Execução em 29/12/2026** — Chrome headless no Windows. Passaram os 16 casos novos e os 66 anteriores (35 de transações, 29 de persistência e 18 de categorias, total de 82). O roteiro temporário de interface passou nas larguras de 1366 e 360 px. Foram verificados preenchimento, troca de categoria, descarte e retorno ao cadastro, confirmação e cancelamento, falhas simuladas de escrita, mensagens, ações repetidas, recarga, estado vazio e navegação pelas rotas. Sem erros no console da aplicação. Em execução separada, Enter, Tab e Escape confirmaram a sequência de foco e o retorno após cancelar e excluir. A largura móvel foi simulada. Não foram avaliados aparelho físico, outros navegadores ou leitor de tela.
 
+### 18.5. Cálculos financeiros (T08)
+
+1. Na raiz do repositório, execute `python -m http.server 8000 --bind 127.0.0.1`.
+2. Abra [Cálculos financeiros](http://127.0.0.1:8000/tests/dashboard.html). Confira o resumo e os casos individuais. Recarregue para repetir. A suíte usa dados fictícios em memória e não grava no navegador.
+3. Para regressão, abra [Persistência](http://127.0.0.1:8000/tests/storage.html), [Categorias](http://127.0.0.1:8000/tests/categories.html) e [Transações](http://127.0.0.1:8000/tests/transactions.html). Encerre com Ctrl+C.
+
+| Referência | Verificação |
+|---|---|
+| RF06, RN06 · CT008 | Saldo global independente do período, resultados positivos, negativos e nulos, somente receitas ou despesas, lista vazia e fechamento sem movimento. |
+| RF02, RN09 · CT051 | Cadastro de despesa sem saldo e recálculo negativo, ambos em memória. |
+| RF01–RF04, RN07 · CT001–CT004 | Recálculo explícito com estados retornados pelo cadastro, edição e exclusão. Histórico e atualização visual pendentes. |
+| RN11, RNF13 · CT054, CT103, CT108 | Somas exatas, extremos seguros, rejeição de excesso nos dois sentidos, compensação independente da ordem e preservação dos dados. |
+| RF06, RF16, RN06 · CT117 | Os cinco lançamentos da seção 14.7 foram cadastrados isoladamente. Funções individuais e resumo conferidos na ordem documentada. Seleção visual pendente. |
+
+Também foram testados anos extremos, fevereiro comum e bissexto, mudanças de mês e ano, datas inexistentes, tipos, listas, valores e períodos inválidos. Consulte o [contrato de cálculo](architecture.md#141-indicadores-financeiros-t08).
+
+**Execução em 29/12/2026** — Chrome headless no Windows. Cálculos 26/26, persistência 29/29, categorias 18/18 e transações 35/35. Total de 108 aprovações, sem erros de console observados.
+
+| CT117 · valores obtidos em R$ | Global | Acumulado | Receitas | Despesas | Resultado |
+|---|---:|---:|---:|---:|---:|
+| Janeiro/2025 | 2.100,00 | 2.100,00 | 900,00 | 100,00 | 800,00 |
+| Dezembro/2024 | 2.100,00 | 1.300,00 | 500,00 | 200,00 | 300,00 |
+| Novembro/2024 | 2.100,00 | 1.000,00 | 1.000,00 | 0,00 | 1.000,00 |
+
+O CT117 passou na camada de cálculo. A seleção de período e a atualização automática dos indicadores no dashboard serão verificadas na T10. A execução não cobre outros navegadores.
+
 ## 19. Estratégia de testes por versão
 
 | Versão | Testes prioritários |

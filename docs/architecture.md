@@ -307,7 +307,7 @@ Os módulos deverão compartilhar funcionalidades por meio de `import` e `export
 Exemplo conceitual:
 
 ```javascript
-import { calcularSaldo } from "./modules/transactions.js";
+import { obterResumoFinanceiro } from "./modules/dashboard.js";
 import { carregarDados } from "./storage.js";
 ```
 
@@ -493,7 +493,7 @@ Exemplos conceituais de responsabilidades:
 | Função | Responsabilidade |
 |---|---|
 | validarTransacao() | Verificar os dados de uma transação. |
-| calcularSaldo() | Calcular o saldo global ou o acumulado até o fechamento do mês e ano selecionados, conforme a RN06. |
+| calcularSaldoGlobal() e calcularSaldoAcumulado() | Calcular os saldos da RN06. |
 | filtrarTransacoes() | Aplicar filtros ao histórico. |
 | calcularProgressoMeta() | Calcular o progresso de uma meta. |
 | calcularConsumoOrcamento() | Calcular despesas e limites. |
@@ -510,6 +510,23 @@ As funções de cálculo deverão, sempre que possível:
 - Não modificar o DOM.
 - Não acessar diretamente o armazenamento.
 - Não alterar dados recebidos sem necessidade explícita.
+
+### 14.1. Indicadores financeiros (T08)
+
+O módulo `js/modules/dashboard.js` recebe apenas a lista `estado.transacoes`. As funções são puras. Após cada operação bem-sucedida, o chamador pode recalcular os indicadores com a lista atualizada. Não há cache, acesso ao DOM ou gravação de indicadores.
+
+| Função | Valor em dados no sucesso |
+|---|---|
+| calcularSaldoGlobal(transacoes) | saldoGlobalCentavos, diferença entre todas as receitas e despesas |
+| calcularSaldoAcumulado(transacoes, mes, ano) | saldoAcumuladoCentavos, diferença até o fechamento inclusive |
+| calcularReceitasMensais(transacoes, mes, ano) | receitasMensaisCentavos, soma das entradas do mês |
+| calcularDespesasMensais(transacoes, mes, ano) | despesasMensaisCentavos, soma positiva das saídas do mês |
+| calcularResultadoMensal(transacoes, mes, ano) | resultadoMensalCentavos, entradas menos saídas do mês |
+| obterResumoFinanceiro(transacoes, mes, ano) | Objeto com os cinco campos acima em uma passagem pela lista |
+
+O retorno é `{ ok: true, dados }` ou `{ ok: false, erro }`. Cada função individual entrega um Number inteiro seguro em centavos. O resumo falha por inteiro quando algum dos cinco valores não cabe no intervalo seguro. Uma consulta individual valida apenas o limite do indicador solicitado, permitindo compensações exatas. A soma usa BigInt temporário e a conversão para Number ocorre após comparar o valor final com ±9.007.199.254.740.991. O formato persistido permanece inalterado.
+
+Mês e ano são inteiros de 1 a 12 e de 1 a 9999, respectivamente. Todas as transações devem ter tipo receita ou despesa, centavos inteiros seguros positivos e data de calendário válida em YYYY-MM-DD com ano positivo. A validação desses campos abrange inclusive registros fora do período. Após validar a data, a comparação de YYYY-MM com o período preenchido com zeros inclui o mês inteiro, sem depender do relógio ou fuso local. A restrição de datas futuras na entrada continua a cargo do cadastro e da edição.
 
 ## 15. Interface de persistência
 
