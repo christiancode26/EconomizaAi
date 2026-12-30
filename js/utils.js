@@ -30,6 +30,7 @@ export function dataLocal(agora = new Date()) {
 
 export function dataValida(valor) {
   if (typeof valor !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
+  if (valor.startsWith('0000')) return false;
   const data = new Date(valor);
   return Number.isFinite(data.getTime()) && data.toISOString().slice(0, 10) === valor;
 }

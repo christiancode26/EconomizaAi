@@ -29,7 +29,7 @@ function calcular(transacoes, mes, ano, indicador) {
     if (!Number.isSafeInteger(valorCentavos) || valorCentavos <= 0) {
       return { ok: false, erro: 'Cada valor deve ser um inteiro seguro positivo em centavos.' };
     }
-    if (!dataValida(data) || data.startsWith('0000')) {
+    if (!dataValida(data)) {
       return { ok: false, erro: 'Há uma transação com data inválida. Use YYYY-MM-DD.' };
     }
 

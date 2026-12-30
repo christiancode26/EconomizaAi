@@ -10,7 +10,7 @@ const description = document.querySelector('#description');
 const content = document.querySelector('#content');
 const desktop = window.matchMedia('(min-width: 64rem)');
 
-const carregamento = carregarDados();
+const carregamento = await carregarDados();
 let estado = carregamento.ok ? carregamento.dados : null;
 if (estado === null) {
   document.querySelector('#storage-error').textContent =
@@ -19,8 +19,8 @@ if (estado === null) {
 
 const aplicacao = {
   get dados() { return estado; },
-  salvar(proximo) {
-    const resultado = salvarDados(proximo);
+  async salvar(proximo) {
+    const resultado = await salvarDados(proximo, undefined, estado);
     if (resultado.ok) {
       estado = resultado.dados;
       atualizarDashboard();

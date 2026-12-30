@@ -119,8 +119,23 @@ function lerEstado(armazenamento) {
   }
 }
 
-/** Inicializa a chave ausente ou completa apenas catálogos válidos e parciais. */
+// O mesmo bloqueio exclusivo protege inicialização, catálogo e operações financeiras.
+async function comBloqueio(operacao) {
+  try {
+    if (!navigator.locks?.request) {
+      return falha('Web Locks indisponível. Use um navegador compatível em HTTPS ou localhost e recarregue a página.');
+    }
+    return await navigator.locks.request(STORAGE_KEY, { mode: 'exclusive' }, operacao);
+  } catch {
+    return falha('Não foi possível obter acesso exclusivo aos dados. Verifique as permissões e tente novamente.');
+  }
+}
+
 export function carregarDados(armazenamento) {
+  return comBloqueio(() => inicializar(armazenamento));
+}
+
+function inicializar(armazenamento) {
   const leitura = lerEstado(armazenamento);
   if (!leitura.ok) return leitura;
   if (leitura.dados === null) return gravarEstado(criarEstadoInicial(), armazenamento);
@@ -130,12 +145,20 @@ export function carregarDados(armazenamento) {
   return gravarEstado(preparado, armazenamento);
 }
 
-/** Valida e grava o documento completo uma vez. Aceita armazenamento isolado em testes. */
-export function salvarDados(dados, armazenamento) {
-  // Uma gravação direta também deve preservar documentos inválidos ou incompatíveis.
-  const anterior = lerEstado(armazenamento);
-  if (!anterior.ok) return anterior;
-  return gravarEstado(dados, armazenamento);
+/** A base é o último documento confirmado. Sem base, só se admite uma chave ausente. */
+export function salvarDados(dados, armazenamento, base = null) {
+  return comBloqueio(() => {
+    const atual = lerEstado(armazenamento);
+    if (!atual.ok) return atual;
+    if (JSON.stringify(atual.dados) !== JSON.stringify(base)) {
+      return {
+        ok: false,
+        conflito: true,
+        erro: 'Os dados mudaram em outra aba. Nada foi salvo. Anote suas alterações antes de recarregar a página. Confira os dados atualizados e repita a operação se necessário.',
+      };
+    }
+    return gravarEstado(dados, armazenamento);
+  });
 }
 
 function gravarEstado(dados, armazenamento) {
