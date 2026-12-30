@@ -26,10 +26,10 @@ function verificar(condicao) {
   if (!condicao) throw new Error('Resultado inesperado');
 }
 
-function teste(nome, executar) {
+async function teste(nome, executar) {
   const item = document.createElement('li');
   try {
-    executar();
+    await executar();
     item.textContent = 'Passou — ' + nome;
     aprovados++;
   } catch (erro) {
@@ -64,7 +64,7 @@ function personalizada() {
   return { id: 'teste', nome: 'Exemplo', tipo: 'despesa', cor: '#123456', predefinida: false };
 }
 
-teste('Catálogo oficial completo e exato', () => {
+await teste('Catálogo oficial completo e exato', () => {
   const categorias = obterCategoriasPredefinidas();
   verificar(categorias.length === 14);
   verificar(categorias.filter(c => c.tipo === 'receita').length === 5);
@@ -72,7 +72,7 @@ teste('Catálogo oficial completo e exato', () => {
   conferirCatalogo(categorias);
 });
 
-teste('Objetos independentes entre estados e catálogo', () => {
+await teste('Objetos independentes entre estados e catálogo', () => {
   const primeiro = criarEstadoInicial();
   const segundo = criarEstadoInicial();
   primeiro.categorias[0].nome = 'Alterado';
@@ -80,29 +80,29 @@ teste('Objetos independentes entre estados e catálogo', () => {
   conferirCatalogo(obterCategoriasPredefinidas());
 });
 
-teste('CT057 — Primeiro acesso e recargas sem duplicação ou nova gravação', () => {
+await teste('CT057 — Primeiro acesso e recargas sem duplicação ou nova gravação', async () => {
   const local = simular();
   for (let i = 0; i < 4; i++) {
-    const leitura = carregarDados(local);
+    const leitura = await carregarDados(local);
     verificar(leitura.ok && leitura.dados.categorias.length === 14);
     conferirCatalogo(leitura.dados.categorias);
   }
   verificar(local.escritas === 1);
 });
 
-teste('Estado da T04 com categorias vazias e perfil personalizado', () => {
+await teste('Estado da T04 com categorias vazias e perfil personalizado', async () => {
   const antigo = criarEstadoInicial();
   antigo.categorias = [];
   antigo.configuracao.nomeUsuario = 'Perfil fictício';
   antigo.configuracao.tema = 'escuro';
   const local = simular(JSON.stringify(antigo));
-  const leitura = carregarDados(local);
+  const leitura = await carregarDados(local);
   verificar(leitura.ok && local.escritas === 1);
   conferirCatalogo(leitura.dados.categorias);
   verificar(JSON.stringify({ ...leitura.dados, categorias: [] }) === JSON.stringify(antigo));
 });
 
-teste('Catálogo parcial preserva ordem, personalizadas, vínculos e demais coleções', () => {
+await teste('Catálogo parcial preserva ordem, personalizadas, vínculos e demais coleções', async () => {
   const dados = criarEstadoInicial();
   dados.categorias = [personalizada(), dados.categorias[3]];
   dados.transacoes.push({ id: 't', descricao: 'Teste', tipo: 'despesa', categoriaId: 'teste',
@@ -115,15 +115,15 @@ teste('Catálogo parcial preserva ordem, personalizadas, vínculos e demais cole
   const local = simular(original);
   const preparado = prepararCategorias(dados);
   verificar(JSON.stringify(dados) === original && preparado.categorias.length === 15);
-  const leitura = carregarDados(local);
+  const leitura = await carregarDados(local);
   verificar(leitura.ok && JSON.stringify(leitura.dados) === local.conteudo);
   conferirCatalogo(leitura.dados.categorias);
   const categorias = leitura.dados.categorias.slice(0, 2);
   verificar(JSON.stringify({ ...leitura.dados, categorias }) === original);
-  verificar(carregarDados(local).ok && local.escritas === 1);
+  verificar((await carregarDados(local)).ok && local.escritas === 1);
 });
 
-teste('Nome igual em tipos diferentes é permitido', () => {
+await teste('Nome igual em tipos diferentes é permitido', () => {
   const dados = criarEstadoInicial();
   dados.categorias.push({ ...personalizada(), nome: 'Salário' });
   verificar(validarDados(dados).ok);
@@ -147,39 +147,39 @@ const conflitos = {
 };
 
 for (const [nome, alterar] of Object.entries(conflitos)) {
-  teste('Preservar documento com ' + nome, () => {
+  await teste('Preservar documento com ' + nome, async () => {
     const dados = criarEstadoInicial();
     alterar(dados.categorias);
     const original = JSON.stringify(dados);
     const local = simular(original);
-    verificar(!validarDados(dados).ok && !carregarDados(local).ok);
-    verificar(!salvarDados(criarEstadoInicial(), local).ok);
+    verificar(!validarDados(dados).ok && !(await carregarDados(local)).ok);
+    verificar(!(await salvarDados(criarEstadoInicial(), local)).ok);
     verificar(local.conteudo === original && local.escritas === 0);
   });
 }
 
-teste('Falha de gravação mantém o estado parcial sem confirmar a alteração', () => {
+await teste('Falha de gravação mantém o estado parcial sem confirmar a alteração', async () => {
   const dados = criarEstadoInicial();
   dados.categorias.pop();
   const original = JSON.stringify(dados);
   const local = simular(original);
   local.setItem = () => { throw new DOMException('', 'QuotaExceededError'); };
-  const resultado = carregarDados(local);
+  const resultado = await carregarDados(local);
   verificar(!resultado.ok && !resultado.dados && resultado.erro.includes('espaço'));
   verificar(local.conteudo === original);
 });
 
-teste('Gravação direta não pode remover uma categoria oficial', () => {
+await teste('Gravação direta não pode remover uma categoria oficial', async () => {
   const dados = criarEstadoInicial();
   const local = simular(JSON.stringify(dados));
   dados.categorias.pop();
-  verificar(!salvarDados(dados, local).ok && local.escritas === 0);
+  verificar(!(await salvarDados(dados, local, criarEstadoInicial())).ok && local.escritas === 0);
 });
 
-teste('JSON corrompido e versão incompatível permanecem intactos', () => {
+await teste('JSON corrompido e versão incompatível permanecem intactos', async () => {
   for (const original of ['{', JSON.stringify({ ...criarEstadoInicial(), versaoSchema: 2 })]) {
     const local = simular(original);
-    verificar(!carregarDados(local).ok && local.conteudo === original && local.escritas === 0);
+    verificar(!(await carregarDados(local)).ok && local.conteudo === original && local.escritas === 0);
   }
 });
 

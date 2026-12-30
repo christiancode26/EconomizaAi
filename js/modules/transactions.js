@@ -14,7 +14,7 @@ export function validarTransacao({ descricao, valorCentavos, tipo, categoriaId, 
   if (!categoriaCompativel(categorias, categoriaId, tipo)) {
     erros.categoriaId = 'Escolha uma categoria do tipo selecionado.';
   }
-  if (!dataValida(data) || data.startsWith('0000')) erros.data = 'Informe uma data válida.';
+  if (!dataValida(data)) erros.data = 'Informe uma data válida.';
   else if (data > dataLocal()) erros.data = 'A data não pode ser futura.';
   return erros;
 }
@@ -107,7 +107,7 @@ export function ordenarTransacoes(transacoes) {
 
 export function filtrarTransacoes(transacoes, { dataInicial = '', dataFinal = '', categoriaId = '' } = {}) {
   for (const [campo, data] of Object.entries({ dataInicial, dataFinal })) {
-    if (data !== '' && (!dataValida(data) || data.startsWith('0000'))) {
+    if (data !== '' && !dataValida(data)) {
       const limite = campo === 'dataInicial' ? 'inicial' : 'final';
       return { ok: false, campo, erro: 'Informe uma data ' + limite + ' válida.' };
     }

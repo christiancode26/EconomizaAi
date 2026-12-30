@@ -451,7 +451,9 @@ Essas informações não precisarão ser persistidas na primeira versão, salvo 
 ```mermaid
 flowchart TD
     A[Abrir aplicação] --> B[Inicializar app.js]
-    B --> C[Consultar armazenamento]
+    B --> P{Obteve bloqueio exclusivo?}
+    P -->|Não| K
+    P -->|Sim| C[Consultar armazenamento]
     C --> D{Dados existentes?}
     D -->|Não| E[Criar estado inicial]
     E --> F[Inserir categorias e configurações]
@@ -479,7 +481,11 @@ flowchart TD
     C --> D{Operação válida?}
     D -->|Não| E[Apresentar mensagem de erro]
     D -->|Sim| F[Preparar novo estado]
-    F --> G[Validar integridade]
+    F --> P{Obteve bloqueio exclusivo?}
+    P -->|Não| K
+    P -->|Sim| Q{Documento válido e igual à base?}
+    Q -->|Não| K
+    Q -->|Sim| G[Validar integridade]
     G --> H{Estado válido?}
     H -->|Não| E
     H -->|Sim| I[Persistir novo estado]
@@ -493,6 +499,20 @@ flowchart TD
 ```
 
 Nenhuma operação deverá ser apresentada como concluída antes da confirmação do salvamento.
+
+### 13.1. Coordenação entre abas (T11-02)
+
+`storage.js` solicita um Web Lock exclusivo chamado `economizaai_data` para cada carga e gravação. Todas as instâncias atualizadas na mesma origem e partição de armazenamento usam esse nome. A espera é assíncrona. Dentro do bloqueio, leitura, validação e eventual escrita no LocalStorage são síncronas. O navegador libera o bloqueio ao término da função, inclusive em caso de erro.
+
+1. `app.js` aguarda `carregarDados()`. A leitura ocorre dentro do bloqueio, assim como a inicialização de chave ausente ou a complementação de um catálogo parcial válido. A próxima instância lê o resultado confirmado.
+2. O domínio prepara um novo documento sem modificar a base. O controlador desabilita temporariamente os controles do diálogo e aguarda `aplicacao.salvar(proximo)`. Durante a espera impede reenvio e cancelamento.
+3. `salvarDados(dados, armazenamento, base)` relê e valida o documento dentro do mesmo bloqueio. O segundo argumento permite injetar armazenamento em memória nos testes. A base é o último estado confirmado da aba. Uma base nula só permite criar uma chave ausente.
+4. A comparação usa a serialização JSON dos dois estados completos após leitura. Alterações externas, inclusive remoção da chave, impedem a gravação e retornam `{ ok: false, conflito: true, erro }`. Documentos inválidos são preservados. Nenhum contador, campo extra ou segunda chave é necessário no esquema v1.
+5. Se a base ainda corresponder, a persistência valida o novo documento e grava uma vez. As duas funções retornam promessas. Somente o sucesso confirma o estado em memória, o dashboard e a atualização do histórico com os filtros aplicados. Em caso de erro, os controles voltam a ficar disponíveis.
+
+O conflito mantém o diálogo e o preenchimento em memória. O usuário deve anotar as alterações, recarregar a página, conferir o estado atual e decidir se ainda cabe repetir a operação. A recarga descarta o rascunho. Não há mesclagem, nova tentativa automática ou sincronização em tempo real. Uma mudança independente também pode exigir recarga, inclusive se apenas a ordem das propriedades JSON mudar.
+
+O fluxo requer Web Locks em contexto seguro, como HTTPS ou servidor local em loopback. Se a API estiver ausente ou a solicitação falhar, a operação retorna erro sem escrita desprotegida. Na falha inicial, a navegação continua disponível e as operações financeiras ficam indisponíveis. Abas de versões antigas e programas que escrevam diretamente na chave não participam da coordenação. Ao atualizar a aplicação, recarregar todas as abas antes de retomar o uso.
 
 ## 14. Comunicação entre módulos
 
@@ -873,7 +893,7 @@ As decisões poderão ser revisadas mediante justificativa técnica e aprovaçã
 | Imprecisão monetária | Valores armazenados em centavos inteiros seguros. |
 | Dependências desnecessárias | Aprovação prévia de novas bibliotecas. |
 | Alterações indevidas por agentes de IA | AGENTS.md, documentação, revisão e testes. |
-| Conflitos entre abas do navegador | Considerar detecção de alterações externas e evitar sobrescritas silenciosas. |
+| Conflitos entre abas do navegador | Web Lock exclusivo e comparação com a base confirmada, conforme seção 13.1. Escritores externos ao protocolo continuam sendo um risco. |
 | Limite de armazenamento | Tratamento de falhas e avaliação futura da persistência. |
 | Exposição de dados sensíveis | Utilizar dados fictícios e não apresentar o armazenamento local como seguro. |
 

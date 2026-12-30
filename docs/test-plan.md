@@ -740,6 +740,131 @@ O CT117 passou integralmente na interface, tanto no quadro de teste quanto na p�
 
 Na página principal foram verificados Tab, Enter e Escape no fluxo de cadastro, restauração do foco, recarga real e grades de uma, duas e quatro colunas em 320, 768 e 1366 px. Larguras móveis emuladas. Outros navegadores, dispositivo físico e leitor de tela não foram avaliados.
 
+### 18.8. T11 — Regressão geral da V0.1 em 30/12/2026
+
+**Parecer inicial — bloquear a release.** Há perda reproduzível de registros entre instâncias da mesma origem (T11-02). A aprovação das cinco suítes cobre o uso isolado. Aplicam-se os critérios da seção 21.2. A seção 18.9 registra a correção e o parecer atualizado.
+
+Base limpa em `test/core-financial-qa`, revisão bd7dec0, esquema v1. Windows NT 10.0 build 26300, Chrome 159.0.8154.113 e Edge 159.0.4402.78 em modo headless, HTTP em 127.0.0.1. Automação temporária via protocolo DevTools com Node 26.14.0 já disponível, sem dependências no projeto. Resultados idênticos **por navegador**.
+
+| Página em tests/ | Antes | Depois |
+|---|---:|---:|
+| storage.html | 29/29 | 30/30 |
+| categories.html | 18/18 | 18/18 |
+| transactions.html | 57/57 | 57/57 |
+| dashboard.html | 26/26 | 26/26 |
+| dashboard-ui.html | 10/10 | 13/13 |
+| Total | 140/140 | 144/144 |
+
+As suítes usam funções puras, armazenamento injetado ou um novo documento em iframe com localStorage substituído antes da inicialização. Cada página foi aberta separadamente. A origem começou vazia e continuou com zero chaves após cada suíte. O teste de persistência real usou dados fictícios em perfis temporários exclusivos, fora das suítes. Nenhum perfil pessoal foi usado. A quota foi simulada com QuotaExceededError.
+
+#### Rastreabilidade funcional e financeira
+
+| Requisito | Cenários aprovados no uso isolado |
+|---|---|
+| RF01, RF02 | CT001–002, CT047–056. Receitas e despesas, IDs únicos, obrigatórios, tipo, data local, futuro, calendário, valor e precisão. Dois envios consecutivos geraram um único registro. |
+| RF03, RF04 | CT003–005, CT076, CT088. Edição conserva ID, exclusão exige confirmação, cancelamento preserva dados. Vínculo com pagamento impede as duas operações diretas. |
+| RF05 | CT006–007, CT057. Catálogo inicial, existência da categoria e compatibilidade com o tipo. |
+| RF06, RF16 | CT008, CT025, CT051, CT054, CT108, CT114, CT117. Saldos negativos, mês vazio, viradas de mês e ano, bissexto, centavos, cinco recentes e recálculo após cada operação. |
+| RF07, RF09 | CT009, CT011–013. Ordem decrescente, limites inclusivos, combinação, lista vazia, limpeza, foco e independência do dashboard. |
+| RF08 | CT010, CT076, CT095, CT098, CT107. Inicialização, recuperação, JSON inválido, versão incompatível, estruturas inválidas e falhas de leitura e gravação. Concorrência reprovada separadamente. |
+
+CT117 repetido pela interface isolada com somente os cinco lançamentos da seção 14.7, na ordem indicada. Valores observados em reais nos dois navegadores.
+
+| Período | Global | Acumulado | Receitas | Despesas | Resultado |
+|---|---:|---:|---:|---:|---:|
+| Janeiro/2025 | 2.100,00 | 2.100,00 | 900,00 | 100,00 | 800,00 |
+| Dezembro/2024 | 2.100,00 | 1.300,00 | 500,00 | 200,00 | 300,00 |
+| Novembro/2024 | 2.100,00 | 1.000,00 | 1.000,00 | 0,00 | 1.000,00 |
+
+#### Requisitos não funcionais
+
+| Requisito | Evidência e resultado |
+|---|---|
+| RNF01 · CT090, CT114 | Aprovado nas medições de 320, 375, 768, 1024, 1366 e 1920 px, altura 800 px. Sem excesso horizontal medido na página, menu, dashboard, histórico, cadastro com erros, edição ou exclusão. Descrição com marcação e 180 letras sem espaços e R$ 90.071.992.547.409,91. |
+| RNF02 · CT091–092 | Parcial. Tab e Escape nos modais, contorno sólido e retorno aos botões de edição e exclusão. Primeiro erro focado, aria-invalid, mensagens associadas e labels em todos os inputs e selects. Tipos identificados por texto e sinais. Contraste calculado sobre branco para texto principal (16,73:1), verde (5,63:1) e erro (5,02:1). Menu claro sobre azul (10,75:1). Amostragem, sem auditoria visual completa. |
+| RNF03 · CT093 | Aprovado. Rejeição de entradas inválidas no domínio e verificação de obrigatórios pela interface. |
+| RNF04 · CT094 | Aprovado. SPA e eventos separados do domínio. Cálculos centralizados em modules/dashboard.js. Validação de data compartilhada em utils.js. |
+| RNF05 · CT095 | Aprovado em instância única. Um registro no valor máximo seguro sobreviveu à navegação, recarga e encerramento e reabertura do processo com o mesmo perfil e origem. |
+| RNF06 · CT096 | Parcial. Chrome e Edge aprovados nos fluxos isolados. Ambos usam Chromium. Firefox e Safari indisponíveis. |
+| RNF07 · CT097 | Documentação técnica local e plano revisados. Disponibilidade remota não verificada. |
+| RNF08 · CT098 | Aprovado para erros simulados. Falha ao salvar mantém formulário, histórico e indicadores. Após falha de exclusão, novo cadastro ainda inclui o registro anterior no saldo. Conflito entre instâncias sem aviso em T11-02. |
+| RNF09 · CT099, CT104 | Dados fictícios. Marcação HTML exibida literalmente no histórico e recentes. Revisão não identificou credenciais, injeção por innerHTML ou chamadas externas da aplicação. |
+| RNF10 · CT100 | Aprovado. Português brasileiro, BRL com centavos e datas em dia/mês/ano. |
+| RNF11 · CT101 | Histórico Git local e remoto origin configurado. Sincronização com GitHub não verificada. |
+| RNF12 · CT102 | Aprovado. Em produção, apenas storage.js acessa localStorage. |
+| RNF13 · CT103, CT108 | Aprovado. Centavos inteiros, somas intermediárias com BigInt e retorno seguro. Excesso de um centavo no total deixa os indicadores afetados indisponíveis e preserva os demais. |
+
+CT112 e CT113 aprovados. Rota inexistente voltou ao dashboard. Voltar e avançar preservaram a navegação e os dados.
+
+#### Falhas e regressões
+
+- **T11-01 · Média · corrigida.** Em um documento v1 fictício válido, trocar a data de uma transação para 0000-01-01 e validar o documento e o saldo. A persistência aceitava a data que o cálculo recusava. Esperava-se rejeição consistente e preservação do original. A validação comum agora rejeita ano zero. A regressão verifica carga recusada e nenhuma escrita, inclusive ao tentar substituir o documento. Não há migração automática.
+- **T11-02 · Crítica · reprovada e aberta.** Abrir A e B com a mesma base e origem antes de qualquer alteração. Salvar uma receita de R$ 1,00 em A e outra com descrição distinta em B. Recarregar. Esperava-se preservar ambas ou recusar a segunda gravação com aviso. Em Chrome e Edge, um documento principal e um iframe carregando a aplicação real reproduziram a perda da receita de A. B validou o JSON atual e gravou sua cópia integral desatualizada. O mesmo risco existe entre abas. Até a correção, usar uma única instância. Proposta sujeita a autorização arquitetural — serializar leitura, comparação da base e escrita entre abas com Web Locks, recusar conflitos preservando o rascunho e testar gravações simultâneas. Avaliar suporte e comportamento sem a API antes de alterar o fluxo síncrono.
+- Nenhuma falha alta ou baixa identificada. As novas regressões de interface cobrem CT013, envio repetido, erros acessíveis, conteúdo literal, falhas de edição e exclusão e nova tentativa.
+
+**Não executados** — Firefox, Safari, dispositivos físicos, leitor de tela, percurso integral só por teclado, inspeção visual de todos os estados, esgotamento físico da quota e verificação remota. **Não aplicáveis à V0.1** — funcionalidades futuras, inclusive importação, exportação, gráficos e gestão de pagamentos. A proteção de vínculos existentes foi testada.
+
+#### Roteiro manual para revisão
+
+1. Servir a raiz por HTTP local conforme 18.7 e abrir um perfil temporário vazio. Repetir as cinco páginas de teste e conferir a tabela.
+2. Na aplicação vazia, repetir 14.7. Combinar período e categoria, limpar filtros e comparar os cinco indicadores. Editar, cancelar uma exclusão e depois confirmá-la.
+3. Percorrer menu, cadastro, erros e modais com Tab, Shift+Tab, Enter e Escape. Conferir anúncios com leitor de tela, foco e legibilidade nas seis larguras e em celular físico.
+4. Usar voltar, avançar e recarregar. Fechar o navegador e reabrir o mesmo perfil na mesma origem. Comparar histórico e saldos.
+5. Em perfil descartável separado, repetir T11-02 com duas abas. Exigir preservação dos registros ou aviso de conflito antes da aprovação. Repetir nos navegadores pendentes quando disponíveis.
+
+### 18.9. T11-02 — Correção autorizada e revalidação em 30/12/2026
+
+**Falha crítica corrigida nos dois navegadores testados.** A seção 18.8 registra o diagnóstico anterior. A execução final utilizou Windows NT 10.0 build 26300, Chrome 159.0.8154.113 e Edge 159.0.4402.78 em modo headless. Duas abas reais por navegador, com identificadores de página distintos, compartilharam perfil temporário e origem HTTP em 127.0.0.1. Foram usados apenas dados fictícios. As cinco suítes rodaram antes da manipulação do armazenamento real e deixaram a origem com zero chaves.
+
+| Suíte | Inicial | Após T11-01 | Chrome final | Edge final |
+|---|---:|---:|---:|---:|
+| Persistência | 29 | 30 | 38/38 | 38/38 |
+| Categorias | 18 | 18 | 18/18 | 18/18 |
+| Transações e histórico | 57 | 57 | 57/57 | 57/57 |
+| Cálculos | 26 | 26 | 26/26 | 26/26 |
+| Dashboard e interface | 10 | 13 | 16/16 | 16/16 |
+| Total por navegador | 140 | 144 | 155/155 | 155/155 |
+
+Os 144 casos anteriores foram mantidos e os fluxos de persistência passaram a aguardar promessas. As oito novas regressões de persistência cobrem inicialização simultânea, dois cadastros, duas edições, duas exclusões, edição após exclusão, espera e releitura sob bloqueio, chave removida e liberação após erro de quota. As três novas regressões de interface cobrem reenvio durante espera, ausência de Web Locks e recuperação após conflito. O armazenamento é simulado nessas suítes. O bloqueio é nativo, exceto no teste que simula sua ausência.
+
+#### Comparação reproduzível em duas abas reais
+
+Usar um perfil descartável vazio por navegador e servir a aplicação por HTTP local na mesma porta. Para cada par de operações, recarregar ambas as abas antes da primeira ação e verificar que exibem o mesmo histórico. Mudar apenas a rota da SPA não recarrega os dados.
+
+| Passos | Antes | Depois, nos dois navegadores |
+|---|---|---|
+| Abrir A e B simultaneamente. Cadastrar receita A de R$ 1,00 e depois receita B de R$ 1,00 sem atualizar B | B substituiu A, sem mensagem | A persistiu. B recebeu aviso, manteve o formulário preenchido e não exibiu sucesso. |
+| Recarregar B e repetir o lançamento B | A já estava perdida | A e B preservadas, histórico com dois itens e saldo de R$ 2,00. |
+| Enviar receitas C e D de R$ 1,00 simultaneamente a partir da mesma base | Ambos os diálogos fecharam, mas uma receita sumiu | Uma confirmação e uma recusa explícita. A e B preservadas. Três itens e R$ 3,00 na aba confirmada. |
+| Editar o mesmo ID para R$ 3,00 em A e R$ 4,00 em B | Não repetido antes | Primeira edição mantida, saldo de R$ 5,00. B recebeu conflito. |
+| Excluir em A e editar o mesmo ID em B | Não repetido antes | B recebeu conflito. O registro permaneceu excluído e o saldo ficou em R$ 2,00. |
+| Excluir o mesmo ID em ambas as abas | Não repetido antes | Uma exclusão confirmada e uma recusa. Após recarga, um item e R$ 1,00. |
+
+RF01–RF04, RF08, RN30, RNF05, RNF08 e RNF12 aprovados para o protocolo da seção 13.1 da arquitetura. A aba recusada conserva os últimos dados confirmados localmente até a recarga. O aviso orienta anotar o conteúdo antes de recarregar e repetir a operação. A ausência de Web Locks impede a inicialização financeira e mantém a navegação disponível.
+
+CT117 repetido integralmente nos dois navegadores na suíte de interface. Os cinco lançamentos, a ordem das três seleções e os valores da seção 18.8 foram confirmados. CT113 repetido após os conflitos com histórico, voltar e avançar preservando o registro e o saldo. Passaram também cadastro, edição, exclusão, foco, filtros, falha de gravação e atualização dos indicadores. A matriz completa de larguras e o fechamento do processo da seção 18.8 não foram repetidos nesta rodada.
+
+**Parecer atualizado — encaminhar a V0.1 para homologação.** O bloqueio técnico por T11-02 foi removido. Nenhum caso automatizado reprovado ou falha crítica ou alta conhecida permanece no escopo testado. Exigir Web Locks e contexto seguro, além da recarga das abas de versões anteriores. Permanecem sem execução Firefox, Safari, dispositivos físicos, leitor de tela e percurso integral por teclado. A aprovação final depende do responsável e da execução ou revisão formal dos critérios obrigatórios pendentes conforme a seção 21.2. As funcionalidades futuras continuam fora do escopo.
+
+### 18.10. T11 — Validação complementar final em 30/12/2026
+
+Branch `test/core-financial-qa`, após a mudança assíncrona da seção 18.9. Windows NT 10.0 build 26300, Chrome 159.0.8154.113 e Edge 159.0.4402.78 em modo headless. Automação temporária via DevTools, com um perfil descartável por navegador e dados fictícios.
+
+| Verificação | Chrome | Edge |
+|---|---|---|
+| CT090 e CT114 · 320, 375, 430, 768, 1024, 1366 e 1920 px | 7/7 | 7/7 |
+| CT095 · encerramento e reabertura com o mesmo perfil e origem | JSON idêntico | JSON idêntico |
+| CT010 e CT113 · recarga, voltar e avançar | Aprovado | Aprovado |
+| Cinco suítes, incluindo CT117 e regressões da T11-02 | 155/155 | 155/155 |
+
+**Responsividade e teclado.** Com altura de 800 px, as medições do documento e dos componentes visíveis não apontaram rolagem horizontal indevida no menu, dashboard, histórico, filtros, cadastro com erros e diálogos de edição e exclusão. Foram usados uma descrição de 180 letras sem espaços e o maior valor seguro em centavos. A largura adicional de 430 px completa a seção 15. O percurso automatizado incluiu Tab, Shift+Tab, Enter, setas e Escape, foco no primeiro campo inválido e retorno aos botões de edição e exclusão. Foram exercitados cadastro, aplicação e limpeza de filtros, edição, cancelamento e confirmação de exclusão. CT091 teve cobertura ampliada nos fluxos principais. A emulação e as medições não substituem avaliação manual completa de acessibilidade.
+
+**Persistência real.** Em cada navegador, registrar receita de R$ 90.071.992.547.409,91 e despesa de R$ 1,01. Encerrar o processo, aguardar saída normal e abrir um novo processo com o mesmo perfil e a mesma origem (http://127.0.0.1:53418 nesta execução). O conteúdo integral de `economizaai_data` coincidiu com o anterior, incluindo IDs. Histórico e recentes exibiram dois registros. Saldo global e resultado mensal permaneceram em R$ 90.071.992.547.408,90. Após editar a despesa para R$ 2,00, o saldo passou a R$ 90.071.992.547.407,91. Após exclusão, navegação e recarga, permaneceu somente a receita original.
+
+**Critérios de saída da seção 21.2.** Os casos executados e as regras financeiras verificadas passaram. Os dados permaneceram consistentes e não há falhas críticas ou altas conhecidas no escopo validado. A regressão por navegador aprovou 38 testes de persistência, 18 de categorias, 57 de transações, 26 de cálculos e 16 de interface. As limitações estão documentadas nas seções 18.8 a 18.10. Firefox e Safari indisponíveis, dispositivos físicos, leitor de tela e auditoria manual integral não foram avaliados. A seção 17 prevê o registro de navegadores indisponíveis. A seção 21.2 não classifica individualmente essas verificações como obrigatórias.
+
+**Parecer final.** Nenhum impedimento técnico identificado para concluir a T11 nos ambientes avaliados. A aprovação da entrega pelo responsável permanece pendente. Qualquer teste adicional definido como obrigatório e ainda não executado exige execução ou revisão formal antes da aprovação.
+
 ## 19. Estratégia de testes por versão
 
 | Versão | Testes prioritários |

@@ -12,10 +12,10 @@ function verificar(condicao) {
   if (!condicao) throw new Error('Resultado inesperado');
 }
 
-function teste(nome, executar) {
+async function teste(nome, executar) {
   const item = document.createElement('li');
   try {
-    executar();
+    await executar();
     item.textContent = 'Passou — ' + nome;
     aprovados++;
   } catch (erro) {
@@ -33,7 +33,7 @@ const despesa = {
   categoriaId: 'cat-despesa-alimentacao', data: '2024-02-29',
 };
 
-teste('Receita hoje, descrição aparada e modelo exato', () => {
+await teste('Receita hoje, descrição aparada e modelo exato', () => {
   const estado = criarEstadoInicial();
   const [registro] = prepararCadastro(estado, { ...receita, extra: true }).dados.transacoes;
   verificar(registro.descricao === 'Exemplo' && registro.valorCentavos === 100000);
@@ -41,12 +41,12 @@ teste('Receita hoje, descrição aparada e modelo exato', () => {
   verificar(estado.transacoes.length === 0);
 });
 
-teste('Despesa sem saldo e data bissexta', () => {
+await teste('Despesa sem saldo e data bissexta', () => {
   const [registro] = prepararCadastro(criarEstadoInicial(), despesa).dados.transacoes;
   verificar(registro.tipo === 'despesa' && registro.valorCentavos === 20000);
 });
 
-teste('IDs distintos, inclusive com colisão ou UUID indisponível', () => {
+await teste('IDs distintos, inclusive com colisão ou UUID indisponível', () => {
   const primeiro = prepararCadastro(criarEstadoInicial(), receita).dados;
   const registros = prepararCadastro(primeiro, receita).dados.transacoes;
   verificar(registros[0].id !== registros[1].id && primeiro.transacoes.length === 1);
@@ -71,7 +71,7 @@ for (const [nome, dados, campo] of [
   ['Data malformada', { data: '2024-2-01' }, 'data'],
   ['Amanhã', { data: dataLocal(amanha) }, 'data'],
 ]) {
-  teste(nome + ' sem alteração do estado', () => {
+  await teste(nome + ' sem alteração do estado', () => {
     const estado = criarEstadoInicial();
     const original = JSON.stringify(estado);
     const resultado = prepararCadastro(estado, { ...receita, ...dados });
@@ -79,25 +79,25 @@ for (const [nome, dados, campo] of [
   });
 }
 
-teste('Dia local próximo da meia-noite', () => {
+await teste('Dia local próximo da meia-noite', () => {
   verificar(dataLocal(new Date(2024, 0, 1, 23, 59)) === '2024-01-01');
 });
 
-teste('Conversão brasileira exata', () => {
+await teste('Conversão brasileira exata', () => {
   for (const [texto, valor] of [['0,01', 1], ['10,50', 1050], ['150,99', 15099],
     ['1.500,00', 150000], ['1,2', 120], ['29', 2900], ['0,29', 29]]) {
     verificar(converterCentavos(texto) === valor);
   }
 });
 
-teste('Rejeitar formatos inválidos e precisão excessiva', () => {
+await teste('Rejeitar formatos inválidos e precisão excessiva', () => {
   for (const texto of ['', ' ', '0,00', '-1', '1,234', '1.00', '1.0000', '1234.567',
     '1,000.00', '1e2', '1,', ',01', '1..000', '1 000', null]) {
     verificar(converterCentavos(texto) === null);
   }
 });
 
-teste('Limite seguro e apresentação sem arredondamento', () => {
+await teste('Limite seguro e apresentação sem arredondamento', () => {
   verificar(converterCentavos('90.071.992.547.409,91') === Number.MAX_SAFE_INTEGER);
   verificar(converterCentavos('90.071.992.547.409,92') === null);
   verificar(formatarCentavos(Number.MAX_SAFE_INTEGER).endsWith('90.071.992.547.409,91'));
@@ -105,15 +105,15 @@ teste('Limite seguro e apresentação sem arredondamento', () => {
   verificar(formatarCentavos(1).endsWith('0,01'));
 });
 
-teste('Recarregar e preservar a primeira gravação após falha na segunda', () => {
+await teste('Recarregar e preservar a primeira gravação após falha na segunda', async () => {
   let documento = null;
   const local = { getItem: () => documento, setItem: (_, valor) => { documento = valor; } };
   const primeiro = prepararCadastro(criarEstadoInicial(), receita).dados;
-  verificar(salvarDados(primeiro, local).ok);
-  const anterior = carregarDados(local).dados;
+  verificar((await salvarDados(primeiro, local)).ok);
+  const anterior = (await carregarDados(local)).dados;
   verificar(JSON.stringify(anterior) === JSON.stringify(primeiro));
   local.setItem = () => { throw new DOMException('', 'QuotaExceededError'); };
-  verificar(!salvarDados(prepararCadastro(anterior, despesa).dados, local).ok);
+  verificar(!(await salvarDados(prepararCadastro(anterior, despesa).dados, local, anterior)).ok);
   verificar(anterior.transacoes.length === 1 && documento === JSON.stringify(anterior));
 });
 
@@ -123,7 +123,7 @@ function criarCenario() {
   return estado;
 }
 
-teste('Editar os cinco campos mantendo ID, quantidade, posição e demais registros', () => {
+await teste('Editar os cinco campos mantendo ID, quantidade, posição e demais registros', () => {
   const estado = criarCenario();
   const antes = JSON.stringify(estado);
   const novo = prepararEdicao(estado, 'a', { ...receita, id: 'outro' }).dados;
@@ -134,12 +134,12 @@ teste('Editar os cinco campos mantendo ID, quantidade, posição e demais regist
   verificar(novo.transacoes[1] === estado.transacoes[1] && JSON.stringify(estado) === antes);
 });
 
-teste('Trocar receita por despesa', () => {
+await teste('Trocar receita por despesa', () => {
   const novo = prepararEdicao(criarCenario(), 'b', despesa).dados;
   verificar(localizarTransacao(novo, 'b').tipo === 'despesa');
 });
 
-teste('Preencher e salvar novamente sem perda de centavos', () => {
+await teste('Preencher e salvar novamente sem perda de centavos', () => {
   for (const valor of [1, 29, 1050, Number.MAX_SAFE_INTEGER - 1, Number.MAX_SAFE_INTEGER]) {
     const valorCentavos = converterCentavos(formatarEntrada(valor));
     const novo = prepararEdicao(criarCenario(), 'a', { ...despesa, valorCentavos }).dados;
@@ -154,7 +154,7 @@ for (const [campo, alteracao] of [
   ['tipo', { tipo: 'outro' }],
   ['data', { data: dataLocal(amanha) }],
 ]) {
-  teste('Rejeitar edição inválida de ' + campo, () => {
+  await teste('Rejeitar edição inválida de ' + campo, () => {
     const estado = criarCenario();
     const antes = JSON.stringify(estado);
     const resultado = prepararEdicao(estado, 'a', { ...despesa, ...alteracao });
@@ -162,7 +162,7 @@ for (const [campo, alteracao] of [
   });
 }
 
-teste('Excluir somente o ID confirmado preservando o estado anterior', () => {
+await teste('Excluir somente o ID confirmado preservando o estado anterior', () => {
   const estado = criarCenario();
   const antes = JSON.stringify(estado);
   const novo = prepararExclusao(estado, 'a', true).dados;
@@ -170,14 +170,14 @@ teste('Excluir somente o ID confirmado preservando o estado anterior', () => {
   verificar(JSON.stringify(estado) === antes);
 });
 
-teste('Cancelamento ou ausência de confirmação não autoriza gravação', () => {
+await teste('Cancelamento ou ausência de confirmação não autoriza gravação', async () => {
   const estado = criarCenario();
   const antes = JSON.stringify(estado);
   let escritas = 0;
   const local = { getItem: () => antes, setItem: () => { escritas++; } };
   for (const resposta of [false, undefined, 'true']) {
     const resultado = prepararExclusao(estado, 'a', resposta);
-    if (resultado.ok) salvarDados(resultado.dados, local);
+    if (resultado.ok) await salvarDados(resultado.dados, local, estado);
     verificar(resultado.cancelada && !resultado.dados);
   }
   verificar(escritas === 0 && JSON.stringify(estado) === antes);
@@ -187,14 +187,14 @@ for (const [nome, preparar] of [
   ['edição', (estado, id) => prepararEdicao(estado, id, receita)],
   ['exclusão', (estado, id) => prepararExclusao(estado, id, true)],
 ]) {
-  teste('ID inexistente impede ' + nome, () => {
+  await teste('ID inexistente impede ' + nome, () => {
     const estado = criarCenario();
     const antes = JSON.stringify(estado);
     const resultado = preparar(estado, 'ausente');
     verificar(!resultado.ok && resultado.erro && JSON.stringify(estado) === antes);
   });
 
-  teste('Pagamento vinculado impede ' + nome, () => {
+  await teste('Pagamento vinculado impede ' + nome, () => {
     const estado = criarCenario();
     estado.contasPagar.push({
       id: 'conta', descricao: 'Teste', categoriaId: despesa.categoriaId,
@@ -206,16 +206,16 @@ for (const [nome, preparar] of [
     verificar(JSON.stringify(estado) === antes && preparar(estado, 'b').ok);
   });
 
-  teste('Falha de escrita e recarga após nova tentativa de ' + nome, () => {
+  await teste('Falha de escrita e recarga após nova tentativa de ' + nome, async () => {
     const estado = criarCenario();
     const antes = JSON.stringify(estado);
     let documento = antes;
     const local = { getItem: () => documento, setItem() { throw Error(); } };
     const novo = preparar(estado, 'a').dados;
-    verificar(!salvarDados(novo, local).ok && documento === antes && JSON.stringify(estado) === antes);
+    verificar(!(await salvarDados(novo, local, estado)).ok && documento === antes && JSON.stringify(estado) === antes);
     local.setItem = (_, valor) => { documento = valor; };
-    verificar(salvarDados(novo, local).ok);
-    verificar(JSON.stringify(carregarDados(local).dados) === JSON.stringify(novo));
+    verificar((await salvarDados(novo, local, estado)).ok);
+    verificar(JSON.stringify((await carregarDados(local)).dados) === JSON.stringify(novo));
   });
 }
 
@@ -250,17 +250,17 @@ for (const [nome, filtros, esperado] of [
   ['Consulta futura permitida', { dataInicial: '9999-12-31' }, ''],
   ['Limites e categoria vazios', { dataInicial: '', dataFinal: '', categoriaId: '' }, 'e,a,d,b,c'],
 ]) {
-  teste(nome, () => conferirHistorico(historico, filtros, esperado));
+  await teste(nome, () => conferirHistorico(historico, filtros, esperado));
 }
 
-teste('Ordenação preserva coleção original e identidade dos registros', () => {
+await teste('Ordenação preserva coleção original e identidade dos registros', () => {
   const ordenados = ordenarTransacoes(historico);
   verificar(ordenados !== historico && ordenados[0] === historico[4]);
   verificar(ordenados[2] === historico[3] && ordenados[3] === historico[1]);
   verificar(historico.map(t => t.id).join('') === 'abcde');
 });
 
-teste('CT013 — Limpar após combinar filtros recupera todo o histórico', () => {
+await teste('CT013 — Limpar após combinar filtros recupera todo o histórico', () => {
   conferirHistorico(historico, { ...periodo, ...mercado }, 'b');
   conferirHistorico(historico, {}, 'e,a,d,b,c');
 });
@@ -273,13 +273,13 @@ for (const [nome, filtros] of [
   ['Data incompleta', { dataFinal: null }],
   ['Formato inválido', { dataInicial: '01/03/2024' }],
 ]) {
-  teste(nome, () => {
+  await teste(nome, () => {
     const consulta = filtrarTransacoes(historico, filtros);
     verificar(!consulta.ok && consulta.erro && consulta.campo && !consulta.dados);
   });
 }
 
-teste('Cadastro sob filtro inclui somente registros correspondentes', () => {
+await teste('Cadastro sob filtro inclui somente registros correspondentes', () => {
   const inicial = criarEstadoInicial();
   const primeiro = prepararCadastro(inicial, despesa).dados;
   const segundo = prepararCadastro(primeiro, receita).dados;
@@ -287,7 +287,7 @@ teste('Cadastro sob filtro inclui somente registros correspondentes', () => {
   verificar(segundo.transacoes.length === 2);
 });
 
-teste('Editar pelo ID retira apenas a correspondência do filtro', () => {
+await teste('Editar pelo ID retira apenas a correspondência do filtro', () => {
   const estado = { ...criarEstadoInicial(), transacoes: historico };
   const filtros = { ...mercado, ...periodo };
   const [alvo] = filtrarTransacoes(historico, filtros).dados;
@@ -297,7 +297,7 @@ teste('Editar pelo ID retira apenas a correspondência do filtro', () => {
   verificar(localizarTransacao(novo, 'b').data === '2024-01-01' && novo.transacoes[0] === historico[0]);
 });
 
-teste('Excluir pelo ID filtrado preserva registros ocultos', () => {
+await teste('Excluir pelo ID filtrado preserva registros ocultos', () => {
   const estado = { ...criarEstadoInicial(), transacoes: historico };
   const [alvo] = filtrarTransacoes(historico, mercado).dados;
   const novo = prepararExclusao(estado, alvo.id, true).dados;

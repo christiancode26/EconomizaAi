@@ -61,6 +61,7 @@ export function iniciarCadastro(aplicacao) {
   let idAtual = null;
   let origem = abrir;
   let alterado = false;
+  let gravando = false;
 
   function atualizarCategorias() {
     campos.categoriaId.replaceChildren(new Option('Selecione uma categoria', ''));
@@ -157,6 +158,7 @@ export function iniciarCadastro(aplicacao) {
   }
 
   function novoCadastro(event) {
+    if (gravando) return;
     if (alterado && !window.confirm('Descartar os dados preenchidos?')) return;
     limparAvisos();
     origem = event.currentTarget;
@@ -168,7 +170,7 @@ export function iniciarCadastro(aplicacao) {
 
   lista.addEventListener('click', event => {
     const botao = event.target.closest('button[data-acao]');
-    if (!botao || modal.open || exclusao.open || !aplicacao.dados) return;
+    if (!botao || gravando || modal.open || exclusao.open || !aplicacao.dados) return;
     limparAvisos();
     const alvo = verificarOperacao(aplicacao.dados, botao.closest('li').dataset.id);
     if (!alvo.ok) {
@@ -197,6 +199,7 @@ export function iniciarCadastro(aplicacao) {
 
   function cancelar(event) {
     event.preventDefault();
+    if (gravando) return;
     if (modal.open && alterado && !window.confirm('Descartar os dados preenchidos?')) return;
     alterado = false;
     if (modal.open) modal.close();
@@ -209,18 +212,26 @@ export function iniciarCadastro(aplicacao) {
   exclusao.addEventListener('cancel', cancelar);
   exclusao.querySelector('.button-secondary').addEventListener('click', cancelar);
 
-  function persistir(resultado, dialogo, botao, mensagem) {
+  async function persistir(resultado, dialogo, mensagem) {
     const aviso = dialogo.querySelector('[role="alert"]');
     aviso.textContent = '';
     if (!resultado.ok) {
       aviso.textContent = resultado.erro ?? '';
       return;
     }
-    botao.disabled = true;
-    const gravacao = aplicacao.salvar(resultado.dados);
-    botao.disabled = false;
+    gravando = true;
+    const controles = dialogo.querySelectorAll('button:enabled, input:enabled, select:enabled');
+    for (const controle of controles) controle.disabled = true;
+    let gravacao;
+    try {
+      gravacao = await aplicacao.salvar(resultado.dados);
+    } finally {
+      for (const controle of controles) controle.disabled = false;
+      gravando = false;
+    }
     if (!gravacao.ok) {
       aviso.textContent = gravacao.erro;
+      dialogo.querySelector('button[type="submit"], .button-danger')?.focus();
       aviso.scrollIntoView({ block: 'nearest' });
       return;
     }
@@ -230,10 +241,12 @@ export function iniciarCadastro(aplicacao) {
     dialogo.close();
     atualizarHistorico();
     if (origem === abrirDashboard) {
+      if (abrirDashboard.closest('section').hidden) return;
       avisoDashboard.textContent = mensagem;
       abrirDashboard.focus();
       return;
     }
+    if (secao.hidden) return;
     sucesso.textContent = mensagem;
     // A edição pode mover a linha ou retirá-la da consulta. O índice só orienta o foco.
     const linhas = [...lista.children];
@@ -250,17 +263,18 @@ export function iniciarCadastro(aplicacao) {
     const edicao = idAtual !== null;
     const resultado = edicao ? prepararEdicao(aplicacao.dados, idAtual, entrada) : prepararCadastro(aplicacao.dados, entrada);
     mostrarErros(resultado.erros ?? {});
-    persistir(resultado, modal, salvar, edicao ? 'Transação atualizada com sucesso.' : 'Transação salva com sucesso.');
+    persistir(resultado, modal, edicao ? 'Transação atualizada com sucesso.' : 'Transação salva com sucesso.');
   });
 
   confirmar.addEventListener('click', () => {
     if (!aplicacao.dados || !exclusao.open || confirmar.disabled) return;
-    persistir(prepararExclusao(aplicacao.dados, idAtual, true), exclusao, confirmar, 'Transação excluída com sucesso.');
+    persistir(prepararExclusao(aplicacao.dados, idAtual, true), exclusao, 'Transação excluída com sucesso.');
   });
 
   return (visivel, visaoGeral) => {
     secao.hidden = !visivel || !aplicacao.dados;
     const naOrigem = origem === abrirDashboard ? visaoGeral : visivel;
+    if (gravando) return;
     if (!naOrigem) {
       limparAvisos();
       if (modal.open) modal.close();
