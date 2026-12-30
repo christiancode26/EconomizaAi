@@ -2,7 +2,6 @@ import {
   filtrarTransacoes, prepararCadastro, prepararEdicao, prepararExclusao, verificarOperacao,
 } from './modules/transactions.js';
 import { converterCentavos, dataLocal, formatarCentavos, formatarEntrada } from './utils.js';
-import { salvarDados } from './storage.js';
 
 function renderizarRegistros({ transacoes, categorias }, registros) {
   const lista = document.querySelector('#records');
@@ -44,9 +43,11 @@ function renderizarRegistros({ transacoes, categorias }, registros) {
   }
 }
 
-export function iniciarCadastro(estado) {
+export function iniciarCadastro(aplicacao) {
   const secao = document.querySelector('#transactions');
   const abrir = document.querySelector('#new-transaction');
+  const abrirDashboard = document.querySelector('#dashboard-new');
+  const avisoDashboard = document.querySelector('#dashboard-saved');
   const modal = document.querySelector('#registration');
   const form = modal.querySelector('form');
   const campos = form.elements;
@@ -63,7 +64,7 @@ export function iniciarCadastro(estado) {
 
   function atualizarCategorias() {
     campos.categoriaId.replaceChildren(new Option('Selecione uma categoria', ''));
-    for (const categoria of estado.categorias) {
+    for (const categoria of aplicacao.dados.categorias) {
       if (categoria.tipo === campos.tipo.value) {
         campos.categoriaId.add(new Option(categoria.nome, categoria.id));
       }
@@ -85,7 +86,7 @@ export function iniciarCadastro(estado) {
   let aplicados = {};
 
   function atualizarHistorico(criterios = aplicados) {
-    const consulta = filtrarTransacoes(estado.transacoes, criterios);
+    const consulta = filtrarTransacoes(aplicacao.dados.transacoes, criterios);
     if (!consulta.ok) {
       const campo = filtros.elements[consulta.campo];
       campo.setAttribute('aria-invalid', 'true');
@@ -94,7 +95,7 @@ export function iniciarCadastro(estado) {
       return;
     }
     aplicados = criterios;
-    renderizarRegistros(estado, consulta.dados);
+    renderizarRegistros(aplicacao.dados, consulta.dados);
   }
 
   function aplicarFiltros() {
@@ -120,9 +121,9 @@ export function iniciarCadastro(estado) {
     filtros.elements.dataInicial.focus();
   });
 
-  if (estado) {
-    abrir.disabled = false;
-    for (const categoria of estado.categorias) {
+  if (aplicacao.dados) {
+    abrir.disabled = abrirDashboard.disabled = false;
+    for (const categoria of aplicacao.dados.categorias) {
       const tipo = categoria.tipo === 'receita' ? 'Receita' : 'Despesa';
       filtros.elements.categoriaId.add(new Option(categoria.nome + ' · ' + tipo, categoria.id));
     }
@@ -130,6 +131,7 @@ export function iniciarCadastro(estado) {
   }
 
   function limparAvisos() {
+    avisoDashboard.textContent = '';
     sucesso.textContent = '';
     erro.textContent = '';
   }
@@ -154,22 +156,28 @@ export function iniciarCadastro(estado) {
     modal.showModal();
   }
 
-  abrir.addEventListener('click', () => {
+  function novoCadastro(event) {
+    if (alterado && !window.confirm('Descartar os dados preenchidos?')) return;
     limparAvisos();
-    origem = abrir;
+    origem = event.currentTarget;
     abrirFormulario();
-  });
+  }
+
+  abrir.addEventListener('click', novoCadastro);
+  abrirDashboard.addEventListener('click', novoCadastro);
 
   lista.addEventListener('click', event => {
     const botao = event.target.closest('button[data-acao]');
-    if (!botao || modal.open || exclusao.open || !estado) return;
+    if (!botao || modal.open || exclusao.open || !aplicacao.dados) return;
     limparAvisos();
-    const alvo = verificarOperacao(estado, botao.closest('li').dataset.id);
+    const alvo = verificarOperacao(aplicacao.dados, botao.closest('li').dataset.id);
     if (!alvo.ok) {
       erro.textContent = alvo.erro;
       erro.scrollIntoView({ block: 'nearest' });
       return;
     }
+    if (alterado && !window.confirm('Descartar os dados preenchidos?')) return;
+    alterado = false;
     origem = botao;
     const registro = alvo.transacao;
     if (botao.dataset.acao === 'Editar') {
@@ -209,7 +217,7 @@ export function iniciarCadastro(estado) {
       return;
     }
     botao.disabled = true;
-    const gravacao = salvarDados(resultado.dados);
+    const gravacao = aplicacao.salvar(resultado.dados);
     botao.disabled = false;
     if (!gravacao.ok) {
       aviso.textContent = gravacao.erro;
@@ -217,38 +225,43 @@ export function iniciarCadastro(estado) {
       return;
     }
 
-    estado = gravacao.dados;
     alterado = false;
     const indice = [...lista.children].indexOf(origem.closest('li'));
     dialogo.close();
     atualizarHistorico();
+    if (origem === abrirDashboard) {
+      avisoDashboard.textContent = mensagem;
+      abrirDashboard.focus();
+      return;
+    }
     sucesso.textContent = mensagem;
     // A edição pode mover a linha ou retirá-la da consulta. O índice só orienta o foco.
     const linhas = [...lista.children];
     const linha = linhas.find(item => item.dataset.id === idAtual) ?? linhas[Math.min(indice, linhas.length - 1)];
-    const alternativa = !linhas.length && estado.transacoes.length ? limpar : abrir;
+    const alternativa = !linhas.length && aplicacao.dados.transacoes.length ? limpar : abrir;
     (linha?.querySelector('button') ?? alternativa).focus();
   }
 
   form.addEventListener('submit', event => {
     event.preventDefault();
-    if (!estado || !modal.open || salvar.disabled) return;
+    if (!aplicacao.dados || !modal.open || salvar.disabled) return;
     const entrada = Object.fromEntries(new FormData(form));
     entrada.valorCentavos = converterCentavos(entrada.valor);
     const edicao = idAtual !== null;
-    const resultado = edicao ? prepararEdicao(estado, idAtual, entrada) : prepararCadastro(estado, entrada);
+    const resultado = edicao ? prepararEdicao(aplicacao.dados, idAtual, entrada) : prepararCadastro(aplicacao.dados, entrada);
     mostrarErros(resultado.erros ?? {});
     persistir(resultado, modal, salvar, edicao ? 'Transação atualizada com sucesso.' : 'Transação salva com sucesso.');
   });
 
   confirmar.addEventListener('click', () => {
-    if (!estado || !exclusao.open || confirmar.disabled) return;
-    persistir(prepararExclusao(estado, idAtual, true), exclusao, confirmar, 'Transação excluída com sucesso.');
+    if (!aplicacao.dados || !exclusao.open || confirmar.disabled) return;
+    persistir(prepararExclusao(aplicacao.dados, idAtual, true), exclusao, confirmar, 'Transação excluída com sucesso.');
   });
 
-  return visivel => {
-    secao.hidden = !visivel || !estado;
-    if (!visivel) {
+  return (visivel, visaoGeral) => {
+    secao.hidden = !visivel || !aplicacao.dados;
+    const naOrigem = origem === abrirDashboard ? visaoGeral : visivel;
+    if (!naOrigem) {
       limparAvisos();
       if (modal.open) modal.close();
       if (exclusao.open) exclusao.close();

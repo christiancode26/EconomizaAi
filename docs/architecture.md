@@ -222,6 +222,7 @@ economiza-ai/
 ├── js/
 │   ├── app.js
 │   ├── registration.js
+│   ├── dashboard-view.js
 │   ├── storage.js
 │   ├── utils.js
 │   └── modules/
@@ -274,7 +275,8 @@ Estilos específicos de outros módulos poderão ser separados conforme o cresci
 
 | Arquivo | Responsabilidade |
 |---|---|
-| app.js | Inicialização e coordenação da aplicação. |
+| app.js | Inicialização, navegação, estado financeiro e confirmação das gravações. |
+| dashboard-view.js | Período selecionado, apresentação dos indicadores e das cinco transações recentes. |
 | storage.js | Interface de persistência e recuperação de dados. |
 | registration.js | Controla o CRUD e o histórico. Mantém os últimos filtros válidos em memória, separados dos campos em edição. Reaplica a consulta após sucesso de salvarDados. |
 | utils.js | Conversão e apresentação monetária, data local e validação de calendário compartilhada com storage.js. |
@@ -410,6 +412,14 @@ As categorias predefinidas deverão ser inseridas conforme o modelo de dados.
 - Atualizar o estado em memória somente após salvamento bem-sucedido.
 - Recalcular informações derivadas quando necessário.
 - Separar dados persistentes de informações temporárias da interface.
+
+#### Integração do dashboard e histórico (T10)
+
+Na inicialização, `app.js` chama `carregarDados()` uma vez. Os dois controladores recebem a mesma interface. O getter `aplicacao.dados` fornece o último estado confirmado. O formulário compartilhado em `registration.js` envia o estado preparado pelas operações de domínio a `aplicacao.salvar(proximo)`. Só após sucesso de `salvarDados()` a aplicação substitui a referência pelo documento confirmado, atualiza o dashboard e permite que o histórico reaplique os filtros. Falhas de escrita preservam a referência, os indicadores e os campos em edição. Falhas de leitura mantêm a navegação e desabilitam a entrada de dados.
+
+O mês e o ano começam no período local atual. Os seletores permanecem montados durante a navegação, separados dos filtros e do rascunho. O cadastro reutiliza o mesmo diálogo e devolve o foco ao botão de origem. Nenhum indicador, filtro ou período é persistido.
+
+O banner apresenta o saldo global de todos os períodos. Os quatro cards usam o resumo da seção 14.1. Se o resumo falhar, a apresentação consulta as funções individuais e identifica como indisponível cada valor sem representação segura. A seção de recentes seleciona o mês e ano na coleção completa, aplica `ordenarTransacoes()` e exibe até cinco itens. Os filtros do histórico continuam ativos apenas naquela rota.
 
 ### 11.2. Estado persistente
 
