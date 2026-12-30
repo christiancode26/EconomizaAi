@@ -1,0 +1,165 @@
+#dashboard:not([hidden]),
+.indicators {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-base);
+}
+
+#dashboard > p:empty {
+  display: none;
+}
+
+.welcome {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-banner);
+  background: var(--color-banner);
+  color: var(--color-on-primary);
+  padding: clamp(var(--space-lg), 3vw, var(--space-2xl));
+}
+
+.welcome h2 {
+  font-size: clamp(var(--font-section), 4vw, var(--font-banner));
+}
+
+.welcome p {
+  margin-top: var(--space-base);
+  color: var(--color-accent);
+}
+
+.welcome svg {
+  position: absolute;
+  inset: auto 0 0 auto;
+  width: 50%;
+  max-height: 100%;
+  z-index: -1;
+  opacity: .19;
+}
+
+.period-controls {
+  display: flex;
+  align-items: end;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.period-controls .field:first-child {
+  flex: 2 1 9rem;
+}
+
+.period-controls .field:nth-child(2) {
+  flex: 1 1 6rem;
+}
+
+.period-controls button {
+  flex: 1 1 100%;
+}
+
+.metric {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--space-sm);
+}
+
+.metric h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--font-body);
+  font-weight: var(--weight-semibold);
+}
+
+.metric .icon {
+  color: var(--color-primary);
+}
+
+.metric strong,
+.welcome strong {
+  font-size: var(--font-indicator);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.metric,
+.welcome > div {
+  container-type: inline-size;
+}
+
+.metric strong.long-value,
+.welcome strong.long-value {
+  font-size: clamp(0.8125rem, 6.7cqi, var(--font-indicator));
+}
+
+#despesasMensaisCentavos,
+#dashboard .negative {
+  color: var(--color-error);
+}
+
+#receitasMensaisCentavos,
+#resultadoMensalCentavos.positive {
+  color: var(--color-success);
+}
+
+#recent {
+  margin: 0;
+  list-style: none;
+  padding: 0;
+}
+
+#recent-empty,
+#recent:not(:empty) {
+  margin-top: var(--space-base);
+}
+
+#recent-empty {
+  color: var(--color-text-muted);
+}
+
+#recent li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  border-top: var(--border);
+  padding-block: var(--space-md);
+}
+
+#recent small {
+  display: block;
+}
+
+#recent strong {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 40rem) {
+  .indicators {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .welcome > div {
+    max-width: 50%;
+  }
+
+  .welcome svg {
+    opacity: 1;
+  }
+
+  .period-controls .field {
+    max-width: 11rem;
+  }
+
+  .period-controls button {
+    flex: none;
+    margin-left: auto;
+  }
+}
+
+@media (min-width: 80rem) {
+  .indicators {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

@@ -1,5 +1,6 @@
 import { iniciarCadastro } from './registration.js';
-import { carregarDados } from './storage.js';
+import { iniciarDashboard } from './dashboard-view.js';
+import { carregarDados, salvarDados } from './storage.js';
 
 const sidebar = document.querySelector('#sidebar');
 const menuToggle = document.querySelector('.menu-toggle');
@@ -10,13 +11,27 @@ const content = document.querySelector('#content');
 const desktop = window.matchMedia('(min-width: 64rem)');
 
 const carregamento = carregarDados();
-const estado = carregamento.ok ? carregamento.dados : null;
+let estado = carregamento.ok ? carregamento.dados : null;
 if (estado === null) {
   document.querySelector('#storage-error').textContent =
     `${carregamento.erro} Os dados existentes foram preservados. Apenas a navegação está disponível.`;
 }
 
-const alternarCadastro = iniciarCadastro(estado);
+const aplicacao = {
+  get dados() { return estado; },
+  salvar(proximo) {
+    const resultado = salvarDados(proximo);
+    if (resultado.ok) {
+      estado = resultado.dados;
+      atualizarDashboard();
+    }
+    return resultado;
+  },
+};
+
+const dashboard = document.querySelector('#dashboard');
+const atualizarDashboard = iniciarDashboard(aplicacao);
+const alternarCadastro = iniciarCadastro(aplicacao);
 
 function setMenuOpen(open) {
   if (!open && sidebar.contains(document.activeElement)) {
@@ -41,8 +56,10 @@ function showSection(moveFocus = true) {
   pageTitle.textContent = activeLink.title;
   document.title = `${activeLink.title} | EconomizaAi`;
   const transacoes = activeLink.hash === '#/transactions';
-  description.closest('.placeholder').hidden = transacoes;
-  alternarCadastro(transacoes);
+  const visaoGeral = activeLink.hash === '#/dashboard';
+  dashboard.hidden = !visaoGeral;
+  description.closest('.placeholder').hidden = transacoes || visaoGeral;
+  alternarCadastro(transacoes, visaoGeral);
   description.textContent = activeLink.dataset.description;
 
   if (!desktop.matches) setMenuOpen(false);

@@ -711,6 +711,35 @@ O CT117 passou na camada de cálculo. A seleção de período e a atualização 
 
 O roteiro temporário de interface passou em 1366, 360 e 320 px. Verificou estados vazios, Tab e Enter para aplicar, erro de intervalo com retorno do foco, combinação e limpeza sem escritas, contagem, CRUD por ID, foco após reordenação, outras rotas e recarga. O maior valor seguro foi apresentado sem transbordamento horizontal. Nenhum erro observado no console. As larguras móveis foram emuladas. Aparelho físico, outros navegadores e leitor de tela não foram avaliados.
 
+### 18.7. Integração do dashboard (T10)
+
+1. Execute `python -m http.server 8000 --bind 127.0.0.1` na raiz do repositório e abra [Integração do dashboard](http://127.0.0.1:8000/tests/dashboard-ui.html). Aguarde o resumo dos dez testes. Recarregue para repetir.
+2. A suíte usa o HTML da aplicação e os módulos reais em um quadro isolado. Antes de iniciar a aplicação, substitui o armazenamento do quadro por um objeto em memória. As falhas simuladas e os registros fictícios ficam restritos ao teste.
+3. Execute as regressões de [persistência](http://127.0.0.1:8000/tests/storage.html), [categorias](http://127.0.0.1:8000/tests/categories.html), [transações](http://127.0.0.1:8000/tests/transactions.html) e [cálculos](http://127.0.0.1:8000/tests/dashboard.html).
+4. Para repetir o CT117 com armazenamento real, use um perfil temporário vazio, abra [Visão geral](http://127.0.0.1:8000/#/dashboard) e cadastre pelo botão Nova transação apenas os cinco lançamentos da seção 14.7. Selecione janeiro de 2025, dezembro de 2024 e novembro de 2024, nessa ordem. Confira os cards, o banner e os recentes. Encerre o servidor com Ctrl+C.
+
+| Rastreabilidade | Resultado verificado |
+|---|---|
+| RF01, RF02, RF07 · CT001, CT002 | Receita de R$ 1.000,00 e despesa de R$ 200,00 pelo dashboard. Saldos, histórico, confirmação e foco atualizados. |
+| RF03, RF04, RN07 · CT003, CT004 | Edição de valor e exclusão confirmada atualizam histórico, documento e indicadores. |
+| RF06, RF16, RN06 · CT008, CT025, CT117 | Período local inicial, três fechamentos, saldo global constante, até cinco recentes em ordem e independência dos filtros. |
+| RF08, RN09 · CT051 | Despesa sem saldo, recarga e mês sem movimento mantêm o acumulado negativo. |
+| RN30 · CT076 | Falha de escrita mantém os valores anteriores e o formulário aberto. Documento corrompido não é substituído e outras rotas continuam disponíveis. |
+| RN11, RNF13 · CT114 | Maior valor seguro em 320, 640 e 1280 px. Um centavo adicional torna os totais afetados indisponíveis. |
+| RNF01, RNF02, RNF03 | Responsividade, foco, navegação, ano inválido e recuperação do período. |
+
+**Execução em 29/12/2026** — Chrome headless no Windows. Integração 10/10, persistência 29/29, categorias 18/18, transações 57/57 e cálculos 26/26. Total de 140/140. Nenhum erro de console observado.
+
+O CT117 passou integralmente na interface, tanto no quadro de teste quanto na página principal com perfil temporário e armazenamento real. Valores observados em reais.
+
+| Período | Global | Acumulado | Receitas | Despesas | Resultado | Recentes |
+|---|---:|---:|---:|---:|---:|---:|
+| Janeiro/2025 | 2.100,00 | 2.100,00 | 900,00 | 100,00 | 800,00 | 2 |
+| Dezembro/2024 | 2.100,00 | 1.300,00 | 500,00 | 200,00 | 300,00 | 2 |
+| Novembro/2024 | 2.100,00 | 1.000,00 | 1.000,00 | 0,00 | 1.000,00 | 1 |
+
+Na página principal foram verificados Tab, Enter e Escape no fluxo de cadastro, restauração do foco, recarga real e grades de uma, duas e quatro colunas em 320, 768 e 1366 px. Larguras móveis emuladas. Outros navegadores, dispositivo físico e leitor de tela não foram avaliados.
+
 ## 19. Estratégia de testes por versão
 
 | Versão | Testes prioritários |

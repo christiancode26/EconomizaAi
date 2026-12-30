@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="./css/global.css">
     <link rel="stylesheet" href="./css/components.css">
     <link rel="stylesheet" href="./css/layout.css">
+    <link rel="stylesheet" href="./css/dashboard.css">
     <script type="module" src="./js/app.js"></script>
   </head>
   <body>
@@ -67,7 +68,67 @@
 
     <main id="content" tabindex="-1" aria-labelledby="page-title">
       <p id="storage-error" role="alert" class="field-error"></p>
-      <section class="card placeholder">
+      <section id="dashboard" aria-label="Resumo financeiro" hidden>
+        <header class="welcome">
+          <div>
+            <h2>Olá, <span id="welcome-name">Usuário</span>!</h2>
+            <p>Saldo global · Todos os períodos</p>
+            <strong id="saldoGlobalCentavos">Indisponível</strong>
+          </div>
+          <svg viewBox="0 0 480 180" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+            <circle cx="355" cy="90" r="70" fill="var(--color-accent)" opacity=".09"/>
+            <circle cx="355" cy="90" r="50" fill="var(--color-accent)" opacity=".12"/>
+            <circle cx="355" cy="90" r="29" fill="var(--color-warning)"/>
+            <path d="M0 180Q125 80 219 114T480 48V180Z" fill="var(--color-primary)"/>
+            <path d="M0 180Q199 52 319 124T480 101V180Z" fill="var(--color-accent)"/>
+            <path d="M120 180Q290 184 390 120T480 102V180Z" fill="var(--color-nav-active)"/>
+          </svg>
+        </header>
+        <div class="period-controls">
+          <div class="field">
+            <label for="month">Mês</label>
+            <select class="control" id="month" disabled></select>
+          </div>
+          <div class="field">
+            <label for="year">Ano</label>
+            <input class="control" id="year" type="number" inputmode="numeric" min="1" max="9999" required disabled aria-describedby="dashboard-error">
+          </div>
+          <button type="button" class="button button-primary" id="dashboard-new" disabled>+ Nova transação</button>
+        </div>
+        <p id="dashboard-saved" class="status-success" role="status"></p>
+        <p id="dashboard-error" class="field-error" role="alert"></p>
+        <div class="indicators" aria-live="polite" aria-atomic="true">
+          <article class="card metric">
+            <h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h16v14H3zM3 6l13-4v4M21 11h-7v5h7z"/></svg>Saldo acumulado</h3>
+            <strong id="saldoAcumuladoCentavos">Indisponível</strong>
+            <small>Até o fim do mês</small>
+          </article>
+          <article class="card metric">
+            <h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>Receitas mensais</h3>
+            <strong id="receitasMensaisCentavos">Indisponível</strong>
+            <small>Entradas no mês</small>
+          </article>
+          <article class="card metric">
+            <h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5 5 19M5 6v13h13"/></svg>Despesas mensais</h3>
+            <strong id="despesasMensaisCentavos">Indisponível</strong>
+            <small>Saídas no mês</small>
+          </article>
+          <article class="card metric">
+            <h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-4-4M20 16H4l4 4"/></svg>Resultado mensal</h3>
+            <strong id="resultadoMensalCentavos">Indisponível</strong>
+            <small>Receitas menos despesas</small>
+          </article>
+        </div>
+        <section class="card">
+          <header class="transaction-actions">
+            <h2>Transações recentes</h2>
+            <a href="#/transactions">Ver histórico</a>
+          </header>
+          <p id="recent-empty">Transações indisponíveis.</p>
+          <ul id="recent"></ul>
+        </section>
+      </section>
+      <section class="card placeholder" hidden>
         <svg class="landscape" viewBox="0 0 240 128" aria-hidden="true">
           <circle cx="113" cy="68" r="57" fill="currentColor" opacity=".13"/>
           <circle cx="85" cy="50" r="15" fill="var(--color-warning)"/>
