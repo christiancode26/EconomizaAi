@@ -4,7 +4,9 @@
 
 Aplicação de finanças pessoais para registrar receitas e despesas, consultar o histórico e acompanhar o saldo ao longo dos meses. O projeto de portfólio explora como manter os cálculos precisos e os dados consistentes em uma aplicação que roda inteiramente no navegador.
 
-**V0.1 · Núcleo financeiro implementado e testado.** A versão `v0.1.0` está em preparação para revisão. A tag, a release e a publicação no GitHub Pages estão pendentes.
+**[Abrir a demonstração pública do EconomizaAi](https://christiancode26.github.io/EconomizaAi/)**
+
+A V0.1 está disponível no GitHub Pages. Os principais fluxos financeiros foram validados em produção. A criação da tag `v0.1.0` e a publicação da GitHub Release permanecem pendentes.
 
 ![Dashboard de novembro de 2025 com receitas, despesas, saldos e cinco lançamentos recentes](docs/screenshots/dashboard-desktop.png)
 
@@ -73,7 +75,7 @@ A interface só confirma uma operação após a gravação. Dentro do bloqueio e
 ## Privacidade e limitações
 
 - Use dados fictícios. O LocalStorage não é um cofre para informações sensíveis. Não há autenticação, conexão bancária, backup automático ou sincronização com servidor.
-- O armazenamento depende da origem e do perfil. A execução local e o futuro site no GitHub Pages têm bases independentes. Limpar os dados do site pode apagar os registros.
+- O armazenamento depende da origem e do perfil. A execução local e a demonstração no GitHub Pages têm bases independentes. Limpar os dados do site pode apagar os registros.
 - Web Locks exige navegador compatível e contexto seguro, como HTTPS ou loopback local. Sem a API, as operações financeiras ficam indisponíveis.
 - As abas não sincronizam em tempo real. Em caso de conflito, anote o preenchimento antes de recarregar, confira os dados e repita a operação se necessário. A recarga descarta o rascunho.
 - Firefox, Safari, dispositivos físicos e leitores de tela ainda não foram validados nesta etapa.
@@ -86,7 +88,7 @@ O desenvolvimento assistido por IA segue as [orientações do projeto](AGENTS.md
 
 - [Requisitos e critérios de aceitação](docs/requirements.md) · [Regras de negócio](docs/business-rules.md) · [Modelo de dados](docs/data-model.md)
 - [Arquitetura](docs/architecture.md) · [Design System](docs/design-system.md) · [Plano de testes](docs/test-plan.md)
-- [Roadmap](docs/roadmap.md) · [Minuta das notas da v0.1.0](docs/release-notes-v0.1.0.md)
+- [Roadmap](docs/roadmap.md) · [Notas de lançamento da v0.1.0](docs/release-notes-v0.1.0.md)
 
 ## Próximas versões
 
