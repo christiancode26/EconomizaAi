@@ -6,7 +6,7 @@ Aplicação de finanças pessoais para registrar receitas e despesas, consultar 
 
 **[Abrir a demonstração pública do EconomizaAi](https://christiancode26.github.io/EconomizaAi/)**
 
-A V0.1 está disponível no GitHub Pages. Os principais fluxos financeiros foram validados em produção. A criação da tag `v0.1.0` e a publicação da GitHub Release permanecem pendentes.
+**V0.1 concluída tecnicamente e publicada.** A aplicação está disponível no GitHub Pages, com os principais fluxos financeiros validados em produção. Consulte a [primeira release no GitHub (v0.1.0)](https://github.com/christiancode26/EconomizaAi/releases/tag/v0.1.0).
 
 ![Dashboard de novembro de 2025 com receitas, despesas, saldos e cinco lançamentos recentes](docs/screenshots/dashboard-desktop.png)
 

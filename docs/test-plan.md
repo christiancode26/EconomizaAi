@@ -888,7 +888,7 @@ As cinco páginas mantiveram a origem sem chaves após a execução. O quadro da
 | RF01–RF04, RF08 | Cadastro fictício de R$ 10,00, edição para R$ 12,34 e exclusão confirmada. Em seguida, nove lançamentos permaneceram idênticos no JSON após recarga. |
 | RF06, RF07, RF09, RF16 | Novembro de 2025 com receitas de R$ 5.630,00, despesas de R$ 2.221,10 e saldo de R$ 3.408,90. Período e categoria Alimentação selecionaram três registros. |
 
-As [quatro capturas](screenshots/) foram produzidas no Chrome com dados fictícios. A revisão dos arquivos não identificou credenciais, caminhos pessoais locais ou dados financeiros reais. A autoria pública foi mantida. As limitações da seção 18.10 continuam aplicáveis. Na época da simulação local, a publicação no Pages, a validação pública, a tag e a release ainda estavam pendentes.
+As [quatro capturas](screenshots/) foram produzidas no Chrome com dados fictícios. A revisão dos arquivos não identificou credenciais, caminhos pessoais locais ou dados financeiros reais. A autoria pública foi mantida. As limitações da seção 18.10 continuam aplicáveis. A seção 18.12 registra a validação posterior no GitHub Pages.
 
 ### 18.12. T12 — Smoke Testing da V0.1 em produção
 
@@ -907,7 +907,7 @@ O responsável pelo projeto confirmou a publicação no [GitHub Pages](https://c
 
 A validação em produção abrange somente os fluxos acima. A data, o navegador e a versão do navegador não foram informados. Os 155 testes por navegador da seção 18.11 correspondem à execução local. As limitações de cobertura da seção 18.10 permanecem registradas.
 
-A criação da tag `v0.1.0` e a publicação da GitHub Release estão pendentes.
+**Encerramento da T12.** A V0.1 foi concluída tecnicamente e publicada no GitHub Pages e no GitHub como [release v0.1.0](https://github.com/christiancode26/EconomizaAi/releases/tag/v0.1.0). O encerramento mantém os resultados e as limitações de cobertura registrados acima.
 
 ## 19. Estratégia de testes por versão
 
