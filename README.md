@@ -41,7 +41,6 @@ Abra [a aplicação local](http://127.0.0.1:8000/). Se necessário, substitua `p
 
 Para experimentar o fluxo, cadastre uma receita e uma despesa no mesmo mês. Compare o resultado mensal com a diferença entre os valores. Em **Transações**, filtre pela categoria da despesa e volte à **Visão geral** para conferir que os indicadores continuam incluindo a receita.
 
-/V
 ## Executar os testes
 
 Com o servidor ativo, abra cada página abaixo e aguarde o resumo de aprovação. Recarregue a página para repetir. As suítes utilizam dados fictícios e armazenamento isolado. A integração monta a interface real em um quadro com armazenamento em memória.
