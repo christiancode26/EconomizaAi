@@ -53,7 +53,7 @@ As entregas deverão seguir os seguintes princípios:
 | Versão | Entrega | Requisitos | Status |
 |---|---|---|---|
 | Setup | Preparação do projeto | Documentação e ambiente | Em andamento |
-| V0.1 | Núcleo financeiro | RF01–RF09, RF16 | Publicada e validada no GitHub Pages. Tag e GitHub Release pendentes. |
+| V0.1 | Núcleo financeiro | RF01–RF09, RF16 | Concluída tecnicamente e publicada como v0.1.0 |
 | V0.2 | Planejamento financeiro | RF10–RF12, RF17–RF19 | Planejada |
 | V0.3 | Contas e notificações | RF22–RF26 | Planejada |
 | V0.4 | Relatórios e backup | RF13, RF14, RF20 | Planejada |
@@ -147,7 +147,7 @@ T01–T11 integradas, com 155 testes aprovados por navegador em Chrome e Edge no
 
 A [V0.1 está disponível no GitHub Pages](https://christiancode26.github.io/EconomizaAi/). O responsável validou em produção o dashboard, a identidade visual, o cadastro, a edição, a exclusão, a filtragem, a atualização dos indicadores e a persistência após recarregamento. As seções 18.11 e 18.12 do [plano de testes](test-plan.md) registram a preparação local e a validação pública, respectivamente.
 
-Para concluir a T12, ainda faltam criar a tag `v0.1.0` e publicar a GitHub Release.
+A publicação da [primeira release no GitHub](https://github.com/christiancode26/EconomizaAi/releases/tag/v0.1.0), com a tag `v0.1.0`, concluiu a T12 e encerrou a V0.1.
 
 ### Entregáveis
 
@@ -530,11 +530,11 @@ MAJOR.MINOR.PATCH
 - MINOR: novas funcionalidades.
 - PATCH: correções compatíveis.
 
-### Releases planejadas
+### Releases publicadas e planejadas
 
 | Tag | Entrega |
 |---|---|
-| v0.1.0 | Núcleo financeiro |
+| v0.1.0 | Núcleo financeiro (publicada) |
 | v0.2.0 | Planejamento financeiro |
 | v0.3.0 | Contas e notificações |
 | v0.4.0 | Relatórios e backup |

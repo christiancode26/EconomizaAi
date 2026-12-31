@@ -768,9 +768,9 @@ Diretrizes:
 
 Os dados financeiros permanecerão no navegador de cada usuário.
 
-### Preparação da v0.1.0
+### Publicação da v0.1.0
 
-A origem proposta para o GitHub Pages é a raiz da branch `main`, com endereço esperado `https://christiancode26.github.io/EconomizaAi/`. Configuração e publicação pendentes. O HTML referencia folhas de estilo, módulo de entrada, monograma e favicon por caminhos relativos. Os imports dos ES Modules são relativos aos módulos de origem. A navegação por hash mantém o caminho do subdiretório e dispensa reescrita de URLs no servidor.
+A [V0.1 está publicada no GitHub Pages](https://christiancode26.github.io/EconomizaAi/). A origem proposta para a publicação é a raiz da branch `main`. O HTML referencia folhas de estilo, módulo de entrada, monograma e favicon por caminhos relativos. Os imports dos ES Modules são relativos aos módulos de origem. A navegação por hash mantém o caminho do subdiretório e dispensa reescrita de URLs no servidor.
 
 A seção 18.11 do [plano de testes](test-plan.md) registra a simulação local. Após a publicação, conferir no endereço HTTPS a carga de recursos, as rotas e o acesso a Web Locks. LocalStorage é separado por origem (protocolo, host e porta) e perfil. O ambiente local e o site publicado não compartilham lançamentos. Subdiretórios no mesmo domínio e origem, por sua vez, podem compartilhar a chave de armazenamento.
 

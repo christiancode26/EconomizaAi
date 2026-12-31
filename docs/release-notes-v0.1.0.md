@@ -2,7 +2,7 @@
 
 **[Acessar o EconomizaAi no GitHub Pages](https://christiancode26.github.io/EconomizaAi/)**
 
-A V0.1 está disponível para uso no navegador. A criação da tag `v0.1.0` e a publicação da GitHub Release permanecem pendentes.
+A V0.1 foi concluída tecnicamente e publicada no GitHub Pages. A [primeira release do EconomizaAi no GitHub](https://github.com/christiancode26/EconomizaAi/releases/tag/v0.1.0) corresponde à tag `v0.1.0`.
 
 A primeira versão funcional do EconomizaAi permite registrar receitas e despesas e acompanhar como cada lançamento afeta o saldo. O histórico e o dashboard usam a mesma base de dados, com filtros independentes.
 
