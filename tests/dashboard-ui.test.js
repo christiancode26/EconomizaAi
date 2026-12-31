@@ -10,6 +10,10 @@ async function executar() {
   const resultados = document.querySelector('#resultados');
   const resposta = await fetch('../index.html');
   const modelo = new DOMParser().parseFromString(await resposta.text(), 'text/html');
+  // O quadro fica em tests/, mas as imagens são relativas ao index.html.
+  for (const imagem of modelo.images) {
+    imagem.src = new URL(imagem.getAttribute('src'), resposta.url).href;
+  }
   const campo = seletor => quadro.contentDocument.querySelector(seletor);
   const clicar = seletor => campo(seletor).click();
   const texto = seletor => campo(seletor).textContent.replaceAll('\u00a0', ' ');

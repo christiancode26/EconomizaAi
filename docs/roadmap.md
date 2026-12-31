@@ -53,7 +53,7 @@ As entregas deverão seguir os seguintes princípios:
 | Versão | Entrega | Requisitos | Status |
 |---|---|---|---|
 | Setup | Preparação do projeto | Documentação e ambiente | Em andamento |
-| V0.1 | Núcleo financeiro | RF01–RF09, RF16 | Planejada |
+| V0.1 | Núcleo financeiro | RF01–RF09, RF16 | Implementada e testada, publicação pendente |
 | V0.2 | Planejamento financeiro | RF10–RF12, RF17–RF19 | Planejada |
 | V0.3 | Contas e notificações | RF22–RF26 | Planejada |
 | V0.4 | Relatórios e backup | RF13, RF14, RF20 | Planejada |
@@ -89,7 +89,7 @@ Estabelecer a documentação, as ferramentas e a estrutura necessárias para ini
 - [x] Documentar Design System.
 - [x] Adicionar roadmap ao repositório.
 - [x] Documentar plano de testes.
-- [ ] Disponibilizar arquivo oficial do logotipo.
+- [x] Disponibilizar arquivo oficial do logotipo.
 - [x] Atualizar referências visuais no AGENTS.md.
 - [x] Clonar o repositório localmente.
 - [ ] Configurar o ambiente de desenvolvimento.
@@ -140,6 +140,12 @@ Entregar a primeira versão funcional do EconomizaAi, permitindo cadastrar, orga
 | T10 | Integrar indicadores do dashboard aos dados. |
 | T11 | Executar testes e corrigir falhas. |
 | T12 | Atualizar documentação e publicar release. |
+
+### Situação da v0.1.0
+
+T01–T11 integradas, com 155 testes aprovados por navegador em Chrome e Edge. A preparação da T12 inclui o monograma oficial, quatro capturas da aplicação, documentação e [minuta da release](release-notes-v0.1.0.md). A simulação local em subdiretório está registrada na seção 18.11 do [plano de testes](test-plan.md).
+
+Permanecem pendentes a revisão e aprovação do responsável, a integração da preparação na main, a configuração e publicação do GitHub Pages, a validação no endereço público, a criação da tag e a publicação da release v0.1.0.
 
 ### Entregáveis
 

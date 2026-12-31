@@ -211,7 +211,7 @@ O LocalStorage não deverá ser considerado um mecanismo seguro para informaçõ
 economiza-ai/
 ├── assets/
 │   └── images/
-│       └── logo.png
+│       └── logo-economizaai.png
 ├── css/
 │   ├── variables.css
 │   ├── global.css
@@ -249,7 +249,7 @@ economiza-ai/
 └── LICENSE
 ```
 
-A estrutura representa uma referência inicial.
+A estrutura representa uma referência inicial para a evolução do projeto. Na V0.1, os módulos de domínio são transactions.js, categories.js e dashboard.js. A responsividade está nos arquivos CSS dos respectivos componentes e layouts. As cinco suítes ficam em `tests/` e as capturas em `docs/screenshots/`. O [README](../README.md) descreve os arquivos implementados.
 
 Arquivos e diretórios deverão ser criados conforme a necessidade das entregas incrementais.
 
@@ -767,6 +767,12 @@ Diretrizes:
 - Utilizar HTTPS quando disponibilizado pela hospedagem.
 
 Os dados financeiros permanecerão no navegador de cada usuário.
+
+### Preparação da v0.1.0
+
+A origem proposta para o GitHub Pages é a raiz da branch `main`, com endereço esperado `https://christiancode26.github.io/EconomizaAi/`. Configuração e publicação pendentes. O HTML referencia folhas de estilo, módulo de entrada, monograma e favicon por caminhos relativos. Os imports dos ES Modules são relativos aos módulos de origem. A navegação por hash mantém o caminho do subdiretório e dispensa reescrita de URLs no servidor.
+
+A seção 18.11 do [plano de testes](test-plan.md) registra a simulação local. Após a publicação, conferir no endereço HTTPS a carga de recursos, as rotas e o acesso a Web Locks. LocalStorage é separado por origem (protocolo, host e porta) e perfil. O ambiente local e o site publicado não compartilham lançamentos. Subdiretórios no mesmo domínio e origem, por sua vez, podem compartilhar a chave de armazenamento.
 
 O GitHub Pages disponibilizará os arquivos estáticos da aplicação, não os dados financeiros armazenados localmente.
 

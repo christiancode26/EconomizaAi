@@ -865,6 +865,31 @@ Branch `test/core-financial-qa`, após a mudança assíncrona da seção 18.9. W
 
 **Parecer final.** Nenhum impedimento técnico identificado para concluir a T11 nos ambientes avaliados. A aprovação da entrega pelo responsável permanece pendente. Qualquer teste adicional definido como obrigatório e ainda não executado exige execução ou revisão formal antes da aprovação.
 
+### 18.11. T12 — Preparação local da v0.1.0 em 30/12/2026
+
+Branch `chore/release-v0.1.0`, após integração da T11 em e3bdd2d. Windows, Chrome 159.0.8154.113 e Edge 159.0.4402.78 em modo headless, com perfis temporários distintos. A aplicação foi servida em `http://127.0.0.1:60080/EconomizaAi/`, incluindo as suítes em `/EconomizaAi/tests/`. Nenhum dado pessoal ou financeiro real foi usado.
+
+| Suíte | Chrome | Edge |
+|---|---:|---:|
+| Persistência | 38/38 | 38/38 |
+| Categorias | 18/18 | 18/18 |
+| Transações e histórico | 57/57 | 57/57 |
+| Cálculos financeiros | 26/26 | 26/26 |
+| Dashboard | 16/16 | 16/16 |
+| Total | 155/155 | 155/155 |
+
+As cinco páginas mantiveram a origem sem chaves após a execução. O quadro da suíte de integração resolve as imagens em relação à URL do HTML da aplicação. Os 155 cenários e suas validações foram preservados.
+
+| Verificação complementar | Resultado nos dois navegadores |
+|---|---|
+| Identidade visual | O PNG oficial carregou no menu e foi decodificado pela URL do favicon. Símbolo de 40 px, nome em uma linha, sem excesso horizontal na marca ou página em 1366 e 390 px. Menu móvel abriu e fechou. |
+| Recursos e contexto | CSS e ES Modules carregados no subdiretório. Contexto seguro confirmado e bloqueio Web Locks adquirido. Nenhum erro de console, exceção não tratada ou resposta 404 observado na rodada final. |
+| Navegação | Oito links do menu atualizaram o hash, a rota ativa e o título. Somente Visão geral e Transações oferecem os fluxos financeiros da V0.1. |
+| RF01–RF04, RF08 | Cadastro fictício de R$ 10,00, edição para R$ 12,34 e exclusão confirmada. Em seguida, nove lançamentos permaneceram idênticos no JSON após recarga. |
+| RF06, RF07, RF09, RF16 | Novembro de 2025 com receitas de R$ 5.630,00, despesas de R$ 2.221,10 e saldo de R$ 3.408,90. Período e categoria Alimentação selecionaram três registros. |
+
+As [quatro capturas](screenshots/) foram produzidas no Chrome com dados fictícios. A revisão dos arquivos não identificou credenciais, caminhos pessoais locais ou dados financeiros reais. A autoria pública foi mantida. As limitações da seção 18.10 continuam aplicáveis. A simulação não avalia o serviço público. Configuração do Pages, validação HTTPS pública, tag e release permanecem pendentes.
+
 ## 19. Estratégia de testes por versão
 
 | Versão | Testes prioritários |
