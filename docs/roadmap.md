@@ -53,7 +53,7 @@ As entregas deverão seguir os seguintes princípios:
 | Versão | Entrega | Requisitos | Status |
 |---|---|---|---|
 | Setup | Preparação do projeto | Documentação e ambiente | Em andamento |
-| V0.1 | Núcleo financeiro | RF01–RF09, RF16 | Implementada e testada, publicação pendente |
+| V0.1 | Núcleo financeiro | RF01–RF09, RF16 | Publicada e validada no GitHub Pages. Tag e GitHub Release pendentes. |
 | V0.2 | Planejamento financeiro | RF10–RF12, RF17–RF19 | Planejada |
 | V0.3 | Contas e notificações | RF22–RF26 | Planejada |
 | V0.4 | Relatórios e backup | RF13, RF14, RF20 | Planejada |
@@ -143,9 +143,11 @@ Entregar a primeira versão funcional do EconomizaAi, permitindo cadastrar, orga
 
 ### Situação da v0.1.0
 
-T01–T11 integradas, com 155 testes aprovados por navegador em Chrome e Edge. A preparação da T12 inclui o monograma oficial, quatro capturas da aplicação, documentação e [minuta da release](release-notes-v0.1.0.md). A simulação local em subdiretório está registrada na seção 18.11 do [plano de testes](test-plan.md).
+T01–T11 integradas, com 155 testes aprovados por navegador em Chrome e Edge no ambiente local. A T12 inclui o monograma oficial, quatro capturas da aplicação, documentação e [notas de lançamento](release-notes-v0.1.0.md).
 
-Permanecem pendentes a revisão e aprovação do responsável, a integração da preparação na main, a configuração e publicação do GitHub Pages, a validação no endereço público, a criação da tag e a publicação da release v0.1.0.
+A [V0.1 está disponível no GitHub Pages](https://christiancode26.github.io/EconomizaAi/). O responsável validou em produção o dashboard, a identidade visual, o cadastro, a edição, a exclusão, a filtragem, a atualização dos indicadores e a persistência após recarregamento. As seções 18.11 e 18.12 do [plano de testes](test-plan.md) registram a preparação local e a validação pública, respectivamente.
+
+Para concluir a T12, ainda faltam criar a tag `v0.1.0` e publicar a GitHub Release.
 
 ### Entregáveis
 

@@ -1,6 +1,8 @@
 # EconomizaAi v0.1.0 — Núcleo financeiro
 
-**Minuta para revisão.** A tag, a release e a publicação no GitHub Pages estão pendentes.
+**[Acessar o EconomizaAi no GitHub Pages](https://christiancode26.github.io/EconomizaAi/)**
+
+A V0.1 está disponível para uso no navegador. A criação da tag `v0.1.0` e a publicação da GitHub Release permanecem pendentes.
 
 A primeira versão funcional do EconomizaAi permite registrar receitas e despesas e acompanhar como cada lançamento afeta o saldo. O histórico e o dashboard usam a mesma base de dados, com filtros independentes.
 
@@ -19,7 +21,9 @@ A validação de datas rejeita o ano zero de forma consistente. Web Locks coorde
 
 ## Validação
 
-As cinco suítes passaram no Chrome e no Edge, com **155 de 155 testes em cada navegador**. A validação incluiu fechamentos mensais, concorrência em abas reais, reabertura do navegador e simulação de hospedagem em subdiretório. Consulte o [plano de testes](test-plan.md) para reproduzir os cenários.
+Em produção, o responsável validou o dashboard, a identidade visual, o cadastro, a edição, a exclusão e a filtragem de transações. Também confirmou a atualização dos indicadores e a persistência dos dados após recarregar a página.
+
+No ambiente local, as cinco suítes passaram no Chrome e no Edge, com **155 de 155 testes em cada navegador**. A validação local incluiu fechamentos mensais, concorrência em abas reais, reabertura do navegador e simulação de hospedagem em subdiretório. Consulte o [plano de testes](test-plan.md) para conferir a cobertura de cada ambiente.
 
 ## Limitações e próximos passos
 
