@@ -65,7 +65,7 @@ O logotipo deverá:
 - Possuir uma versão adequada para favicon.
 - Ser compatível com os temas claro e escuro.
 
-O símbolo simplificado presente no protótipo deverá ser substituído pelo logotipo personalizado quando o arquivo oficial estiver disponível no repositório.
+Na V0.1, o [monograma oficial EA](../assets/images/logo-economizaai.png) substitui o símbolo do protótipo. O mesmo PNG quadrado de 1254 × 1254 px é usado no favicon e no menu lateral, sem alteração no desenho. No menu, o símbolo ocupa 40 × 40 px e fica centralizado verticalmente ao lado de EconomizaAi, com o espaçamento `--space-sm`. O nome preserva a tipografia e o destaque de “Ai”. A imagem usa `alt=""` porque o texto adjacente já identifica a aplicação.
 
 ### 5.3. Paleta de cores — tema claro
 
@@ -674,10 +674,10 @@ Permanecem pendentes:
 - Testes completos em dispositivos móveis.
 - Verificação sistemática de contraste.
 - Testes completos de acessibilidade.
-- Validação das operações financeiras.
-- Validação de persistência e integridade.
+- Validação de operações financeiras e persistência dos módulos futuros.
 - Testes de exportação e importação.
-- Disponibilização do arquivo oficial do logotipo.
+
+O núcleo financeiro, a persistência e a integração do logotipo foram verificados na V0.1. As seções 18.8 a 18.11 do [plano de testes](test-plan.md) registram a cobertura e as limitações.
 
 Os tokens complementares, os breakpoints propostos e as cores semânticas deverão ser confirmados durante o desenvolvimento.
 
@@ -687,6 +687,7 @@ Os tokens complementares, os breakpoints propostos e as cores semânticas dever�
 |---|---|
 | 1.0 | Consolidação inicial do Design System com base na inspeção do protótipo publicado. |
 | 1.1 | Registro das decisões de contraste da T02 para contornos de campos e indicadores de alerta no tema claro, com preservação da paleta oficial. |
+| 1.2 | Integração do monograma oficial no menu e no favicon na preparação da v0.1.0. |
 
 ---
 
